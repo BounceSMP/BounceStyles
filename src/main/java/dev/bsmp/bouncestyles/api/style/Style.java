@@ -21,6 +21,7 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.cache.GeckoLibResources;
 import software.bernie.geckolib.constant.dataticket.DataTicket;
 *///? } else {
 //import software.bernie.geckolib.animatable.GeoAnimatable;
@@ -35,6 +36,7 @@ import software.bernie.geckolib.constant.dataticket.DataTicket;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.bsmp.bouncestyles.core.BounceStyles;
+import dev.bsmp.bouncestyles.core.BounceStylesRegistries;
 import dev.bsmp.bouncestyles.core.data.animation.AnimationHandler;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
@@ -54,13 +56,13 @@ public class Style implements SingletonGeoAnimatable {
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this, true);
 
-    private final Identifier styleId;
-    private final Identifier modelId;
+    private Identifier styleId;
+    private Identifier modelId;
 
-    private final Identifier textureId;
+    private Identifier textureId;
     private final @Nullable List<Identifier> textureVariants;
 
-    private final @Nullable Identifier animationId;
+    private Optional<Identifier> animationId;
     private final @Nullable Map<String, RawAnimation> animationMap;
 
     private final int transitionTicks;
@@ -70,20 +72,19 @@ public class Style implements SingletonGeoAnimatable {
     private final @Nullable List<String> hiddenParts;
     private final @Nullable List<String> credits;
 
-    public Style(Identifier styleId, Identifier modelId, Identifier textureId, @Nullable Identifier animationId, @Nullable Map<String, String> animationMap, List<Category> categories) {
-        this(styleId, modelId, textureId, null, animationId, animationMap, 1, RenderType.Cull, null, categories, null);
+    public Style(Optional<Identifier> modelId, Optional<Identifier> textureId, Optional<Identifier> animationId, @Nullable Map<String, String> animationMap, List<Category> categories) {
+        this(modelId, textureId, null, animationId, animationMap, 1, RenderType.Cull, null, categories, null);
     }
 
-    public Style(Identifier styleId, Identifier modelId, Identifier textureId, @Nullable List<Identifier> textureVariants, @Nullable Identifier animationId, @Nullable Map<String, String> animationMap, int transitionTicks, List<Category> categories) {
-        this(styleId, modelId, textureId, textureVariants, animationId, animationMap, transitionTicks, RenderType.Cull, null, categories, null);
+    public Style(Optional<Identifier> modelId, Optional<Identifier> textureId, @Nullable List<Identifier> textureVariants, Optional<Identifier> animationId, @Nullable Map<String, String> animationMap, int transitionTicks, List<Category> categories) {
+        this(modelId, textureId, textureVariants, animationId, animationMap, transitionTicks, RenderType.Cull, null, categories, null);
     }
 
-    public Style(Identifier styleId, Identifier modelId, Identifier textureId, @Nullable List<Identifier> textureVariants, @Nullable Identifier animationId, @Nullable Map<String, String> animationMap, int transitionTicks, RenderType renderType, @Nullable List<String> hiddenParts, List<Category> categories, @Nullable List<String> credits) {
-        this.styleId = styleId;
-        this.modelId = modelId;
-        this.textureId = textureId;
+    public Style(Optional<Identifier> modelId, Optional<Identifier> textureId, @Nullable List<Identifier> textureVariants, Optional<Identifier> animationId, @Nullable Map<String, String> animationMap, int transitionTicks, RenderType renderType, @Nullable List<String> hiddenParts, List<Category> categories, @Nullable List<String> credits) {
+        modelId.ifPresent(identifier -> this.modelId = parseId(identifier, "geo", ".geo.json"));
+        textureId.ifPresent(identifier -> this.textureId = parseId(identifier, "textures", ".png"));
+        animationId.ifPresent(identifier -> this.animationId = Optional.of(parseId(identifier, "animations", ".animation.json")));
         this.textureVariants = textureVariants;
-        this.animationId = animationId;
         this.animationMap = animationMap != null ? buildAnimationMap(animationMap) : null;
         this.transitionTicks = transitionTicks;
         this.renderType = renderType;
@@ -113,14 +114,23 @@ public class Style implements SingletonGeoAnimatable {
     }
 
     public Identifier getStyleId() {
+        if (this.styleId == null) {
+            BounceStylesRegistries.getRegistry().ifPresent(registry ->
+                    this.styleId = registry.getKey(this)
+            );
+        }
         return styleId;
     }
 
     public Identifier getModelId() {
+        if (this.modelId == null)
+            this.modelId = parseId(this.getStyleId(), "geo", ".geo.json");
         return modelId;
     }
 
     public Identifier getTextureId() {
+        if (this.textureId == null)
+            this.textureId = parseId(this.getStyleId(), "textures", ".png");
         return textureId;
     }
 
@@ -142,7 +152,15 @@ public class Style implements SingletonGeoAnimatable {
     }
 
     public Optional<Identifier> getAnimationId() {
-        return Optional.ofNullable(animationId);
+        if (this.animationId == null) {
+            var id = parseId(this.getStyleId(), "animations", ".animation.json");
+            //~ if >= 1.21.11 'GeckoLibCache.getBakedAnimations()' -> 'GeckoLibResources.getBakedAnimations().cache()'
+            if (GeckoLibResources.getBakedAnimations().cache().containsKey(id))
+                this.animationId = Optional.of(id);
+            else
+                this.animationId = Optional.empty();
+        }
+        return animationId;
     }
 
     public Optional<Map<String, RawAnimation>> getAnimationMap() {
@@ -196,14 +214,12 @@ public class Style implements SingletonGeoAnimatable {
         return animMap;
     }
 
-    private static Style decode(String styleName, Optional<Identifier> modelId, Optional<Identifier> textureId, Optional<List<Identifier>> textureVariants, Optional<Identifier> animationId, Optional<Map<String, String>> animationMap, Integer transitionTicks, RenderType renderType, Optional<List<String>> hiddenParts, List<Category> categories, Optional<List<String>> credits) {
-        var styleId = BounceStyles.id(styleName);
-
+    private static Style decode(Optional<Identifier> modelId, Optional<Identifier> textureId, Optional<List<Identifier>> textureVariants, Optional<Identifier> animationId, Optional<Map<String, String>> animationMap, Integer transitionTicks, RenderType renderType, Optional<List<String>> hiddenParts, List<Category> categories, Optional<List<String>> credits) {
         if (textureVariants.isPresent()) {
             if (!textureVariants.get().isEmpty()) {
                 List<Identifier> list = new ArrayList<>();
                 for (Identifier id : textureVariants.get()) {
-                    list.add(parseId(styleId, Optional.of(id), "textures", ".png"));
+                    list.add(parseId(id, "textures", ".png"));
                 }
                 textureVariants = Optional.of(list);
             }
@@ -212,11 +228,10 @@ public class Style implements SingletonGeoAnimatable {
         }
 
         return new Style(
-                styleId,
-                parseId(styleId, modelId, "geo", ".geo.json"),
-                parseId(styleId, textureId, "textures", ".png"),
+                modelId,
+                textureId,
                 textureVariants.orElse(null),
-                parseId(styleId, animationId, "animations", ".animation.json"),
+                animationId,
                 animationMap.orElse(null),
                 transitionTicks,
                 renderType,
@@ -226,24 +241,19 @@ public class Style implements SingletonGeoAnimatable {
         );
     }
 
-    private static Identifier parseId(Identifier styleId, Optional<Identifier> resourceId, String directory, String suffix) {
-        var id = resourceId.orElse(styleId);
-
+    private static Identifier parseId(Identifier styleId, String directory, String suffix) {
         //? if >= 1.21.11 {
-        if (directory.equalsIgnoreCase("textures") && !id.getPath().startsWith(directory)) {
-            id = id.withPath(directory + "/" + id.getPath());
-            if (!id.getPath().endsWith(".png")) id = id.withPath(id.getPath() + ".png");
-            return id;
-        }
+        if (directory.equalsIgnoreCase("textures"))
+            return styleId.withPath(directory + "/" + styleId.getPath() + suffix);
 
-        return GeckoLibResources.stripPrefixAndSuffix(id);
+        return GeckoLibResources.stripPrefixAndSuffix(styleId);
         //? } else {
-        /*var path = id.getPath().endsWith(suffix) ? id.getPath() : id.getPath() + suffix;
+        /*var path = styleId.getPath().endsWith(suffix) ? styleId.getPath() : styleId.getPath() + suffix;
         if (!path.startsWith(directory)) path = directory + "/" + path;
         //? if >= 1.21.1 {
-        return Identifier.fromNamespaceAndPath(id.getNamespace(), path);
+        return Identifier.fromNamespaceAndPath(styleId.getNamespace(), path);
         //? } else {
-        /^return new Identifier(id.getNamespace(), path);
+        /^return new Identifier(styleId.getNamespace(), path);
         ^///? }
         *///? }
     }
@@ -254,9 +264,8 @@ public class Style implements SingletonGeoAnimatable {
     }, Identifier::toString);
 
     public static final Codec<Style> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.STRING.fieldOf("name").forGetter(style -> style.getStyleId().toString()),
-            ID_CODEC.optionalFieldOf("model_id").forGetter(style -> Optional.of(style.getModelId())),
-            ID_CODEC.optionalFieldOf("texture_id").forGetter(style -> Optional.of(style.getTextureId())),
+            ID_CODEC.optionalFieldOf("model_id").forGetter(style -> Optional.ofNullable(style.getModelId())),
+            ID_CODEC.optionalFieldOf("texture_id").forGetter(style -> Optional.ofNullable(style.getTextureId())),
             ID_CODEC.listOf().optionalFieldOf("texture_variants").forGetter(Style::getTextureVariants),
             ID_CODEC.optionalFieldOf("animation_id").forGetter(Style::getAnimationId),
             Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("animations").forGetter(Style::getAnimationStringMap),

@@ -99,7 +99,6 @@ public class Keybinds {
         loadPresetsFile().ifPresent(map ->
             map.getOrDefault(getWorldName(), new HashMap<>()).forEach(Keybinds::addKeybind)
         );
-        BounceStyles.LOGGER.info(PRESET_TO_KEY);
     }
 
     private static Optional<Map<String, Map<String, InputConstants.Key>>> loadPresetsFile() {
