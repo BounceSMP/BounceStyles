@@ -99,8 +99,8 @@ public class Style implements SingletonGeoAnimatable {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar registrar) {
         if (animationMap != null && !animationMap.isEmpty()) {
-            //~ if >= 1.21.8 'this, this.styleId.toString()' -> 'this.styleId.toString()'
-            registrar.add(new AnimationController<>(this.styleId.toString(), Math.max(transitionTicks, 0), AnimationHandler::handleAnimState));
+            //~ if >= 1.21.8 'this, this.getStyleId().toString()' -> 'this.getStyleId().toString()'
+            registrar.add(new AnimationController<>(this.getStyleId().toString(), Math.max(transitionTicks, 0), AnimationHandler::handleAnimState));
         }
     }
 
@@ -241,19 +241,22 @@ public class Style implements SingletonGeoAnimatable {
         );
     }
 
-    private static Identifier parseId(Identifier styleId, String directory, String suffix) {
+    private static Identifier parseId(Identifier identifier, String directory, String suffix) {
         //? if >= 1.21.11 {
-        if (directory.equalsIgnoreCase("textures"))
-            return styleId.withPath(directory + "/" + styleId.getPath() + suffix);
+        if (directory.equalsIgnoreCase("textures")) {
+            if (!identifier.getPath().startsWith(directory + "/")) identifier = identifier.withPath(directory + "/" + identifier.getPath());
+            if (!identifier.getPath().endsWith(suffix)) identifier = identifier.withPath(identifier.getPath() + suffix);
+            return identifier;
+        }
 
-        return GeckoLibResources.stripPrefixAndSuffix(styleId);
+        return GeckoLibResources.stripPrefixAndSuffix(identifier);
         //? } else {
-        /*var path = styleId.getPath().endsWith(suffix) ? styleId.getPath() : styleId.getPath() + suffix;
+        /*var path = identifier.getPath().endsWith(suffix) ? identifier.getPath() : identifier.getPath() + suffix;
         if (!path.startsWith(directory)) path = directory + "/" + path;
         //? if >= 1.21.1 {
-        return Identifier.fromNamespaceAndPath(styleId.getNamespace(), path);
+        return Identifier.fromNamespaceAndPath(identifier.getNamespace(), path);
         //? } else {
-        /^return new Identifier(styleId.getNamespace(), path);
+        /^return new Identifier(identifier.getNamespace(), path);
         ^///? }
         *///? }
     }
