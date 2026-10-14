@@ -78,6 +78,20 @@ public class StyleData {
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
+    public EquippedStyle getStyleForSlot(EquipmentSlot slot) {
+        Category category = switch (slot) {
+            case HEAD -> Category.Head;
+            case BODY -> Category.Body;
+            case CHEST -> Category.Body;
+            case LEGS -> Category.Legs;
+            case FEET -> Category.Feet;
+            default -> null;
+        };
+
+        if (category == null) return null;
+        return getStyleForSlot(category);
+    }
+
     public EquippedStyle getStyleForSlot(Category category) {
         return this.equippedStyles.get(category);
     }

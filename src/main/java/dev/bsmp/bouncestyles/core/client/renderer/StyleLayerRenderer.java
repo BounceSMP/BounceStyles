@@ -7,6 +7,7 @@ import dev.bsmp.bouncestyles.api.animation.StyleAnimState;
 import dev.bsmp.bouncestyles.api.data.EquippedStyle;
 import dev.bsmp.bouncestyles.api.style.Category;
 import dev.bsmp.bouncestyles.api.style.Style;
+import dev.bsmp.bouncestyles.core.BounceStyles;
 import dev.bsmp.bouncestyles.core.data.config.Config;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
@@ -83,6 +84,7 @@ public class StyleLayerRenderer extends RenderLayer<AvatarRenderState, PlayerMod
         renderState.addGeckolibData(TICKET_CATEGORY, category);
 
         fillRenderState(equippedStyle.getStyle().get(), renderData, renderState, ((GeoRenderState) playerState).getPartialTick());
+        BounceStyles.LOGGER.info(((GeoRenderState) playerState).getGeckolibData(DataTickets.VELOCITY));
 
         return renderState;
     }
@@ -242,6 +244,13 @@ public class StyleLayerRenderer extends RenderLayer<AvatarRenderState, PlayerMod
     @Override
     public @NonNull GeoModel<Style> getGeoModel() {
         return geoModel;
+    }
+
+    @Override
+    public Identifier getTextureLocation(GeoRenderState.Impl renderState) {
+        if (this.getGeoModel().getModelResource(renderState) == Style.MISSING_MODEL_ID)
+            return Style.MISSING_MODEL_TEXTURE_ID;
+        return GeoRenderer.super.getTextureLocation(renderState);
     }
 
     @Override
