@@ -6,7 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.moulberry.flashback.io.AsyncReplaySaver;
 import com.moulberry.flashback.record.Recorder;
 import dev.bsmp.bouncestyles.api.data.StyleData;
-import dev.bsmp.bouncestyles.fabric.compat.FlashbackCompat;
+import dev.bsmp.bouncestyles.compat.flashback.FlashbackCompat;
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;

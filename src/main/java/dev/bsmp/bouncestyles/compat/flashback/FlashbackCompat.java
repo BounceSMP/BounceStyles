@@ -1,9 +1,8 @@
 //? if fabric {
-package dev.bsmp.bouncestyles.fabric.compat;
+package dev.bsmp.bouncestyles.compat.flashback;
 
 import com.moulberry.flashback.Flashback;
 import dev.bsmp.bouncestyles.api.data.StyleData;
-import dev.bsmp.bouncestyles.core.BounceStyles;
 import dev.bsmp.bouncestyles.mixin.compat.flashback.ReplayGamePacketHandlerAccessor;
 import dev.bsmp.bouncestyles.mixin.compat.flashback.ReplayServerAccessor;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
