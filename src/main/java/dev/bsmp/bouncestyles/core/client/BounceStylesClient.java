@@ -50,7 +50,8 @@ public class BounceStylesClient {
     }
 
     public static boolean isLookingForLang(Identifier id) {
-        String langCode = Minecraft.getInstance().getLanguageManager().getSelected();
+        var languageManager = Minecraft.getInstance().getLanguageManager();
+        String langCode = languageManager != null ? languageManager.getSelected() : "en_US";
         return id.getPath().endsWith(String.format("lang/%s.json", langCode));
     }
 

@@ -1,6 +1,9 @@
 package dev.bsmp.bouncestyles.core.client;
 
 import dev.bsmp.bouncestyles.api.style.Style;
+import dev.bsmp.bouncestyles.core.BounceStyles;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import software.bernie.geckolib.loading.math.MolangQueries;
 
 //? if >= 1.21.11 {
@@ -24,8 +27,14 @@ public class StyleMolangQueries {
         MolangQueries.<Style>setActorVariable(IS_IN_AIR, actor -> ((GeoRenderState) getStateFromActor(actor)).getGeckolibData(StyleDataTickets.TICKET_ON_GROUND) ? 0 : 1);
         //? } else {
         /*MolangQueries.<Style>setActorVariable(MolangQueries.BODY_Y_ROTATION, actor -> getPlayerFromActor(actor).yBodyRot);
-        MolangQueries.<Style>setActorVariable(MolangQueries.HEAD_X_ROTATION, actor -> getPlayerFromActor(actor).getXRot());
-        MolangQueries.<Style>setActorVariable(MolangQueries.HEAD_Y_ROTATION, actor -> getPlayerFromActor(actor).getYHeadRot());
+        MolangQueries.<Style>setActorVariable(MolangQueries.HEAD_X_ROTATION, actor -> getPlayerFromActor(actor).getViewXRot(actor.animationState().getPartialTick()));
+        MolangQueries.<Style>setActorVariable(MolangQueries.HEAD_Y_ROTATION, actor -> {
+            var livingEntity = getPlayerFromActor(actor);
+            float partialTick = actor.animationState().getPartialTick();
+            float headRot = Mth.rotLerp(partialTick, livingEntity.yHeadRotO, livingEntity.yHeadRot);
+            var bodyRot = bodyRot(livingEntity, headRot, partialTick);
+            return Mth.wrapDegrees(headRot - bodyRot);
+        });
         MolangQueries.<Style>setActorVariable(MolangQueries.IS_ON_FIRE, actor -> getPlayerFromActor(actor).isOnFire() ? 1 : 0);
         MolangQueries.<Style>setActorVariable(MolangQueries.IS_ON_GROUND, actor -> getPlayerFromActor(actor).onGround() ? 1 : 0);
         MolangQueries.<Style>setActorVariable(IS_IN_AIR, actor -> getPlayerFromActor(actor).onGround() ? 0 : 1);
@@ -39,6 +48,20 @@ public class StyleMolangQueries {
     //? } else {
     /*private static Player getPlayerFromActor(MolangQueries.Actor<Style> actor) {
         return actor.animationState().getData(Style.PLAYER);
+    }
+
+    private static float bodyRot(Player player, float yHeadRot, float partialTick) {
+        if (player.getVehicle() instanceof LivingEntity vehicle) {
+            float bodyRot = Mth.rotLerp(partialTick, vehicle.yBodyRotO, vehicle.yBodyRot);
+            float clamped = Mth.clamp(Mth.wrapDegrees(yHeadRot - bodyRot), -85.0F, 85.0F);
+
+            bodyRot = yHeadRot - clamped;
+            if (Math.abs(clamped) > 50.0F) bodyRot += clamped * 0.2F;
+
+            return bodyRot;
+        } else {
+            return Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
+        }
     }
     *///? }
 }
