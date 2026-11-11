@@ -62,7 +62,7 @@ public class Style implements SingletonGeoAnimatable {
     private Identifier textureId;
     private final @Nullable List<Identifier> textureVariants;
 
-    private Optional<Identifier> animationId;
+    private Optional<Identifier> animationId = Optional.empty();
     private final @Nullable Map<String, RawAnimation> animationMap;
 
     private final int transitionTicks;
@@ -152,13 +152,11 @@ public class Style implements SingletonGeoAnimatable {
     }
 
     public Optional<Identifier> getAnimationId() {
-        if (this.animationId == null) {
+        if (this.animationId.isEmpty() && this.getStyleId() != null) {
             var id = parseId(this.getStyleId(), "animations", ".animation.json");
             //~ if >= 1.21.11 'GeckoLibCache.getBakedAnimations()' -> 'GeckoLibResources.getBakedAnimations().cache()'
             if (GeckoLibResources.getBakedAnimations().cache().containsKey(id))
                 this.animationId = Optional.of(id);
-            else
-                this.animationId = Optional.empty();
         }
         return animationId;
     }
