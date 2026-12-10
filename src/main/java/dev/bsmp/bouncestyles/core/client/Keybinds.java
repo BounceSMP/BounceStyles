@@ -35,10 +35,12 @@ public class Keybinds {
     }
 
     public static void handleKeys(InputConstants.Key key) {
-        while (KEY_WARDROBE.consumeClick()) new OpenStyleScreenServerbound().sendToServer();
+        if (Minecraft.getInstance().level == null) return;
+
+        while (KEY_WARDROBE.consumeClick()) new OpenStyleScreenServerbound(Minecraft.getInstance().player.getId()).sendToServer();
 
         ClientPresets.getPreset(getPresetForKey(key)).ifPresent(preset ->
-                new EquipStyleServerbound(preset.toMap()).sendToServer()
+                new EquipStyleServerbound(Minecraft.getInstance().player.getId(), preset.toMap()).sendToServer()
         );
     }
 

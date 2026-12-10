@@ -10,6 +10,7 @@ import dev.bsmp.bouncestyles.core.BounceStyles;
 import dev.bsmp.bouncestyles.core.BounceStylesRegistries;
 import dev.bsmp.bouncestyles.core.client.BounceStylesClient;
 import dev.bsmp.bouncestyles.core.data.attached.StyleDataAttachment;
+import dev.bsmp.bouncestyles.core.networking.clientbound.SyncStyleDataClientbound;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
@@ -141,6 +142,16 @@ public class StyleData {
                 + "]";
     }
 
+    public StyleData copy() {
+        StyleData copy = new StyleData();
+        copy.hiddenParts.addAll(this.hiddenParts);
+        this.equippedStyles.forEach((category, equippedStyle) -> {
+            var style = new EquippedStyle(equippedStyle.getStyle().orElse(null), equippedStyle.getVariant());
+            copy.equipStyle(category, style);
+        });
+        return copy;
+    }
+
     public static boolean hasStyleData(Avatar avatar) {
         return StyleDataAttachment.hasEntityData(avatar);
     }
@@ -153,6 +164,8 @@ public class StyleData {
         StyleDataAttachment.setEntityData(avatar, styleData);
         if (avatar.level().isClientSide())
             BounceStylesClient.onStyleUpdate();
+        else
+            new SyncStyleDataClientbound(avatar.getId(), styleData).sendToTrackingPlayers(avatar);
     }
 
     public static void copyFrom(Avatar oldAvatar, Avatar newAvatar) {
@@ -173,6 +186,24 @@ public class StyleData {
         if (styleId != null)
             return BounceStylesRegistries.getStyle(styleId);
         return Optional.empty();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        StyleData other = (StyleData) o;
+
+        boolean b = true;
+        for (Map.Entry<Category, EquippedStyle> entry : equippedStyles.entrySet()) {
+            b &= other.getStyleForSlot(entry.getKey()).equals(entry.getValue());
+        }
+
+        return b;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(equippedStyles);
     }
 
     public static final Codec<StyleData> CODEC = RecordCodecBuilder.create(instance -> instance.group(

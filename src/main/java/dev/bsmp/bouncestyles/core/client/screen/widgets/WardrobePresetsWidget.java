@@ -71,7 +71,7 @@ public class WardrobePresetsWidget extends AbstractSelectionList<WardrobePresets
                 this.nameEntry.visible = false;
                 String name = this.nameEntry.getValue();
                 if (!name.isBlank()) {
-                    ClientPresets.createPreset(StyleData.getEntityData(minecraft.player), name);
+                    ClientPresets.createPreset(StyleData.getEntityData(WardrobeScreen.targetEntity), name);
                     refreshEntries();
                 }
                 this.nameEntry.setValue("");
@@ -255,18 +255,20 @@ public class WardrobePresetsWidget extends AbstractSelectionList<WardrobePresets
                 this.deleteButton.setTooltip(Tooltip.create(Component.literal("Delete")));
             }
 
-            if (UnlockManager.requiresUnlocks(Minecraft.getInstance().player)) {
-                var errors = new ArrayList<Component>();
-                this.preset.getAllNonEmpty().forEach((category, equippedStyle) -> {
-                    var error = StylePreset.errorCheck(Minecraft.getInstance().player, equippedStyle);
-                    if (error != StylePreset.Error.NO_ERROR) {
-                        errors.add(Component.literal("(" + category.name() + ") " + error.message).withStyle(style -> style.withColor(ChatFormatting.GRAY)));
-                    }
-                });
+            if (WardrobeScreen.targetEntity == Minecraft.getInstance().player) {
+                if (UnlockManager.requiresUnlocks(Minecraft.getInstance().player)) {
+                    var errors = new ArrayList<Component>();
+                    this.preset.getAllNonEmpty().forEach((category, equippedStyle) -> {
+                        var error = StylePreset.errorCheck(Minecraft.getInstance().player, equippedStyle);
+                        if (error != StylePreset.Error.NO_ERROR) {
+                            errors.add(Component.literal("(" + category.name() + ") " + error.message).withStyle(style -> style.withColor(ChatFormatting.GRAY)));
+                        }
+                    });
 
-                if (!errors.isEmpty()) {
-                    errors.addFirst(Component.literal("Errors found with this preset").withStyle(style -> style.withColor(ChatFormatting.GRAY).withUnderlined(true)));
-                    this.tooltip = errors;
+                    if (!errors.isEmpty()) {
+                        errors.addFirst(Component.literal("Errors found with this preset").withStyle(style -> style.withColor(ChatFormatting.GRAY).withUnderlined(true)));
+                        this.tooltip = errors;
+                    }
                 }
             }
 
@@ -337,7 +339,7 @@ public class WardrobePresetsWidget extends AbstractSelectionList<WardrobePresets
         public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
             if (!this.keybindButton.mouseClicked(event, isDoubleClick)) {
                 if (this.isGlobal || !this.deleteButton.mouseClicked(event, isDoubleClick)) {
-                    new EquipStyleServerbound(this.preset.toMap()).sendToServer();
+                    this.parentWidget.parentScreen.equip(this.preset.toMap());
                     Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
                     return true;
                 }

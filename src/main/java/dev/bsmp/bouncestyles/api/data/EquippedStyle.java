@@ -7,6 +7,7 @@ import dev.bsmp.bouncestyles.core.BounceStylesRegistries;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Objects;
 import java.util.Optional;
 
 public class EquippedStyle {
@@ -21,7 +22,8 @@ public class EquippedStyle {
 
     public EquippedStyle(@Nullable Style style, int variant) {
         this.style = style;
-        this.variant = variant;
+
+        if (style != null) this.variant = variant;
     }
 
     public Optional<Style> getStyle() {
@@ -52,6 +54,18 @@ public class EquippedStyle {
     public static EquippedStyle decode(Optional<Identifier> styleId, int variant) {
         var style = styleId.flatMap(BounceStylesRegistries::getStyle).orElse(null);
         return new EquippedStyle(style, variant);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        EquippedStyle that = (EquippedStyle) o;
+        return variant == that.variant && Objects.equals(style, that.style);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(style, variant);
     }
 
     public static final Codec<EquippedStyle> CODEC = RecordCodecBuilder.create(instance -> instance.group(

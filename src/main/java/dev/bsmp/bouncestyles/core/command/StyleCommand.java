@@ -2,6 +2,7 @@ package dev.bsmp.bouncestyles.core.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.ArgumentCommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import dev.bsmp.bouncestyles.api.style.Category;
@@ -10,6 +11,7 @@ import dev.bsmp.bouncestyles.api.style.Style;
 import dev.bsmp.bouncestyles.api.data.StyleData;
 import dev.bsmp.bouncestyles.core.data.unlocks.UnlockManager;
 import dev.bsmp.bouncestyles.core.item.StyleMagazineItem;
+import dev.bsmp.bouncestyles.core.networking.clientbound.OpenWardrobeUIClientbound;
 import dev.bsmp.bouncestyles.core.networking.clientbound.SyncStyleDataClientbound;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -21,11 +23,14 @@ import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Avatar;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Optional;
 
 //? if >= 1.21.5
 import net.minecraft.server.permissions.Permissions;
@@ -51,9 +56,11 @@ public class StyleCommand {
     private static void equipCommand(LiteralCommandNode<CommandSourceStack> styleNode) {
         LiteralCommandNode<CommandSourceStack> equipNode = Commands
                 .literal("equip")
+                .executes(context -> equipScreen(context, context.getSource().getPlayerOrException()))
                 .build();
         ArgumentCommandNode<CommandSourceStack, EntitySelector> playerNode = Commands
-                .argument("player", EntityArgument.player())
+                .argument("target", EntityArgument.entity())
+                .executes(context -> equipScreen(context, EntityArgument.getEntity(context, "target")))
                 .build();
         ArgumentCommandNode<CommandSourceStack, Category> slotNode = Commands
                 .argument("slot", StyleSlotArgumentType.styleSlot())
@@ -65,14 +72,14 @@ public class StyleCommand {
 //                    BounceStyles.LOGGER.info(StyleSlotArgumentType.getCategory(context, "slot"));
                     return SharedSuggestionProvider.suggestResource(BounceStylesRegistries.getAllStyleIds(), builder);
                 })
-                .executes(context -> equip(context, EntityArgument.getPlayer(context, "player"), StyleSlotArgumentType.getCategory(context, "slot"), IdentifierArgument.getId(context, "id"), false))
+                .executes(context -> equip(context, EntityArgument.getEntity(context, "target"), StyleSlotArgumentType.getCategory(context, "slot"), IdentifierArgument.getId(context, "id"), false))
                 .build();
         LiteralCommandNode<CommandSourceStack> forced = Commands.literal("forced")
-                .executes(context -> equip(context, EntityArgument.getPlayer(context, "player"), StyleSlotArgumentType.getCategory(context, "slot"), IdentifierArgument.getId(context, "id"), true))
+                .executes(context -> equip(context, EntityArgument.getEntity(context, "target"), StyleSlotArgumentType.getCategory(context, "slot"), IdentifierArgument.getId(context, "id"), true))
                 .build();
         LiteralCommandNode<CommandSourceStack> emptyNode = Commands
                 .literal("empty")
-                .executes(context -> equip(context, EntityArgument.getPlayer(context, "player"), StyleSlotArgumentType.getCategory(context, "slot"), null, false))
+                .executes(context -> equip(context, EntityArgument.getEntity(context, "target"), StyleSlotArgumentType.getCategory(context, "slot"), null, false))
                 .build();
 
 
@@ -150,33 +157,46 @@ public class StyleCommand {
     }
 
     //Functions
-    private static int equip(CommandContext<CommandSourceStack> context, ServerPlayer player, Category slot, Identifier id, boolean forced) {
-        if(id == null || BounceStylesRegistries.idExists(id)) {
-            Style style = id != null ? BounceStylesRegistries.getStyle(id).orElse(null) : null;
-            if(style == null || style.getCategories().contains(slot)) {
-                if (forced || UnlockManager.hasUnlocked(player, id)) {
-                    StyleData styleData = StyleData.getEntityData(player);
+    private static int equipScreen(CommandContext<CommandSourceStack> context, Entity entity) throws CommandSyntaxException {
+        if (entity instanceof Avatar targetEntity) {
+            var sender = context.getSource().getPlayerOrException();
+            if (sender == targetEntity || sender.isCreative() || UnlockManager.hasPermission(sender)) {
+                new SyncStyleDataClientbound(targetEntity.getId(), StyleData.getEntityData(targetEntity));
+                new OpenWardrobeUIClientbound(targetEntity.getId(), Optional.empty()).sendToPlayer(sender);
+                return 1;
+            }
+        }
 
-                    if (styleData.equipStyle(slot, id)) {
-                        SyncStyleDataClientbound outPacket = new SyncStyleDataClientbound(player.getId(), styleData);
-                        outPacket.sendToPlayer(player);
-                        outPacket.sendToTrackingPlayers(player);
-                        return 1;
+        context.getSource().sendFailure(Component.literal("Target Entity is not compatible"));
+        return 0;
+    }
+
+    private static int equip(CommandContext<CommandSourceStack> context, Entity entity, Category slot, Identifier id, boolean forced) {
+        if (entity instanceof Avatar target) {
+            if (id == null || BounceStylesRegistries.idExists(id)) {
+                Style style = id != null ? BounceStylesRegistries.getStyle(id).orElse(null) : null;
+                if (style == null || style.getCategories().contains(slot)) {
+                    if (forced || UnlockManager.hasUnlocked(target, id)) {
+                        StyleData styleData = StyleData.getEntityData(target);
+
+                        if (styleData.equipStyle(slot, id)) {
+                            SyncStyleDataClientbound outPacket = new SyncStyleDataClientbound(target.getId(), styleData);
+                            outPacket.sendToTrackingPlayers(target);
+                            return 1;
+                        }
+
+                        //ToDo Add reasons via enums
+                        context.getSource().sendFailure(Component.literal("Unable to equip style"));
+                        return 0;
                     }
 
-                    //ToDo Add reasons via enums
-                    context.getSource().sendFailure(Component.literal("Unable to equip style"));
+                    context.getSource().sendFailure(Component.literal("Player does not have style unlocked"));
                     return 0;
-                }
-
-                context.getSource().sendFailure(Component.literal("Player does not have style unlocked"));
-                return 0;
-            }
-            else
-                context.getSource().sendFailure(Component.literal("Given ID does not fit into " + slot.name() + " slot"));
+                } else
+                    context.getSource().sendFailure(Component.literal("Given ID does not fit into " + slot.name() + " slot"));
+            } else
+                context.getSource().sendFailure(Component.literal("Given ID not found"));
         }
-        else
-            context.getSource().sendFailure(Component.literal("Given ID not found"));
         return 0;
     }
 

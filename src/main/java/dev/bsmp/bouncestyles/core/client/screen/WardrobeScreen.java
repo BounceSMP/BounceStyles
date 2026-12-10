@@ -1,6 +1,8 @@
 package dev.bsmp.bouncestyles.core.client.screen;
 
 import dev.bsmp.bouncestyles.api.data.EquippedStyle;
+import dev.bsmp.bouncestyles.compat.ClientCompatManager;
+import dev.bsmp.bouncestyles.compat.flashback.FlashbackCompat;
 import dev.bsmp.bouncestyles.core.BounceStylesRegistries;
 import dev.bsmp.bouncestyles.core.client.screen.widgets.WardrobePresetsWidget;
 import dev.bsmp.bouncestyles.core.client.screen.widgets.WardrobePreviewWidget;
@@ -20,6 +22,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.world.entity.Avatar;
 //? }
 
 import java.util.Comparator;
@@ -32,6 +35,9 @@ public class WardrobeScreen extends Screen {
     private static Category lastCategory;
     private static String lastSearch = "";
 
+    public static Avatar targetEntity;
+    List<Identifier> unlockedStyles;
+
     WardrobeWidget activeWidget;
     WardrobePreviewWidget previewWidget;
     WardrobeStyleSelectionWidget styleWidget;
@@ -43,10 +49,10 @@ public class WardrobeScreen extends Screen {
 
     int previewRight;
     int topBarHeight;
-    List<Identifier> unlockedStyles;
 
-    public WardrobeScreen(List<Identifier> unlocks) {
+    public WardrobeScreen(Avatar targetEntity, List<Identifier> unlocks) {
         super(Component.literal("Wardrobe Screen"));
+        WardrobeScreen.targetEntity = targetEntity;
         this.unlockedStyles = unlocks;
     }
 
@@ -62,8 +68,8 @@ public class WardrobeScreen extends Screen {
         else if (lastCategory != null)
             selectedCategory = lastCategory;
 
-        this.previewWidget = addRenderableWidget(new WardrobePreviewWidget(0, 0, previewRight, height, minecraft.player));
-        this.styleWidget = new WardrobeStyleSelectionWidget(previewRight, topBarHeight + 2, width - previewRight, height - topBarHeight);
+        this.previewWidget = addRenderableWidget(new WardrobePreviewWidget(0, 0, previewRight, height, targetEntity));
+        this.styleWidget = new WardrobeStyleSelectionWidget(this, previewRight, topBarHeight + 2, width - previewRight, height - topBarHeight);
         this.presetsWidget = new WardrobePresetsWidget(minecraft, this, previewRight, topBarHeight + 4, width - previewRight, height - topBarHeight, 20, topBarHeight);
 
         int y = 2;
@@ -252,11 +258,30 @@ public class WardrobeScreen extends Screen {
     }
 
     private void clearEquipped() {
-        new EquipStyleServerbound(Map.of(
+        equip(Map.of(
                 Category.Head, new EquippedStyle(),
                 Category.Body, new EquippedStyle(),
                 Category.Legs, new EquippedStyle(),
                 Category.Feet, new EquippedStyle()
-        )).sendToServer();
+        ));
+    }
+
+    public void equip(Category category, Identifier styleId) {
+        equip(category, new EquippedStyle(BounceStylesRegistries.getStyle(styleId).orElse(null)));
+    }
+
+    public void equip(Category category, Identifier styleId, int variant) {
+        equip(category, new EquippedStyle(BounceStylesRegistries.getStyle(styleId).orElse(null), variant));
+    }
+
+    public void equip(Category category, EquippedStyle style) {
+        equip(Map.of(category, style));
+    }
+
+    public void equip(Map<Category, EquippedStyle> map) {
+        if (ClientCompatManager.isFlashbackReplay())
+            FlashbackCompat.updateKeyframe(targetEntity, map);
+        else
+            new EquipStyleServerbound(targetEntity.getId(), map).sendToServer();
     }
 }

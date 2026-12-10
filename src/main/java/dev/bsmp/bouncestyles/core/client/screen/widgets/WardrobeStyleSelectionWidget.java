@@ -1,6 +1,8 @@
 package dev.bsmp.bouncestyles.core.client.screen.widgets;
 
+import dev.bsmp.bouncestyles.api.data.EquippedStyle;
 import dev.bsmp.bouncestyles.core.BounceStyles;
+import dev.bsmp.bouncestyles.core.client.screen.WardrobeScreen;
 import dev.bsmp.bouncestyles.core.client.screen.widgets.button.StyleSelectionButton;
 import dev.bsmp.bouncestyles.api.style.Style;
 import dev.bsmp.bouncestyles.api.style.Category;
@@ -22,11 +24,13 @@ import net.minecraft.client.input.MouseButtonEvent;
 //? }
 
 public class WardrobeStyleSelectionWidget extends WardrobeScrollWidget implements WardrobeWidget {
+    WardrobeScreen parentScreen;
     Category category;
     @Nullable SelectionPopup popup = null;
 
-    public WardrobeStyleSelectionWidget(int x, int y, int width, int height) {
+    public WardrobeStyleSelectionWidget(WardrobeScreen parentScreen, int x, int y, int width, int height) {
         super(x, y, width, height, Component.literal("Wardrobe Selection"));
+        this.parentScreen = parentScreen;
         this.left = x + 5;
         this.top = y + 2;
 
@@ -60,10 +64,10 @@ public class WardrobeStyleSelectionWidget extends WardrobeScrollWidget implement
         }
         else {
             if (this.selectedButton == button) {
-                new EquipStyleServerbound(this.category).sendToServer();
+                this.parentScreen.equip(this.category, new EquippedStyle());
                 this.selectedButton = null;
             } else if (mouseButton != 1) {
-                new EquipStyleServerbound(this.category, style.getStyleId()).sendToServer();
+                this.parentScreen.equip(this.category, style.getStyleId());
                 this.selectedButton = button;
             }
         }
@@ -89,7 +93,7 @@ public class WardrobeStyleSelectionWidget extends WardrobeScrollWidget implement
     @Override
     protected void updateButtons() {
         this.buttons.clear();
-        StyleData styleData = StyleData.getEntityData(Minecraft.getInstance().player);
+        StyleData styleData = StyleData.getEntityData(WardrobeScreen.targetEntity);
 
         for (Style style : this.styles) {
             StyleSelectionButton button = new StyleSelectionButton(this, 0, 0, buttonSize, buttonSize, category, style);
@@ -201,10 +205,10 @@ public class WardrobeStyleSelectionWidget extends WardrobeScrollWidget implement
         @Override
         public void onSelectionClicked(StyleSelectionButton button, int mouseButton) {
             if (this.selectedButton == button) {
-                new EquipStyleServerbound(this.category).sendToServer();
+                this.parent.parentScreen.equip(this.category, new EquippedStyle());
                 this.selectedButton = null;
             } else {
-                new EquipStyleServerbound(this.category, this.style.getStyleId(), button.getTextureId()).sendToServer();
+                this.parent.parentScreen.equip(this.category, this.style.getStyleId(), button.getTextureId());
                 this.selectedButton = button;
             }
 
@@ -215,7 +219,7 @@ public class WardrobeStyleSelectionWidget extends WardrobeScrollWidget implement
         @Override
         protected void updateButtons() {
             List<Identifier> textureVariants = style.getTextureVariants().get();
-            StyleData styleData = StyleData.getEntityData(Minecraft.getInstance().player);
+            StyleData styleData = StyleData.getEntityData(WardrobeScreen.targetEntity);
 
             for (int textureId = -1; textureId < textureVariants.size(); textureId++) {
                 StyleSelectionButton button = new StyleSelectionButton(this, 0, 0, buttonSize, buttonSize, category, style);

@@ -125,21 +125,21 @@ public class UnlockManager {
         if (!Config.requireUnlocks) return false;
 
         if (entity instanceof Player player) {
-            //? if >= 1.21.11 {
             return !(
                     (!Config.unlockBypassRequiresCreative || player.isCreative())
                     &&
-                    player.permissions().hasPermission(getRequiredPermission())
+                    hasPermission(player)
             );
-            //? } else {
-            /*return !(
-                  (!Config.unlockBypassRequiresCreative || player.isCreative())
-                  &&
-                  player.hasPermissions(Config.unlockBypassPermissionLevel)
-            );
-            *///? }
         }
         return false;
+    }
+
+    public static boolean hasPermission(Player player) {
+        //? if >= 1.21.11 {
+        return player.permissions().hasPermission(getRequiredPermission());
+        //? } else {
+//        return player.hasPermissions(Config.unlockBypassPermissionLevel);
+        //? }
     }
 
     //? if >= 1.21.11 {

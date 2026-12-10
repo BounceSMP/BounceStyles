@@ -2,60 +2,59 @@
 package dev.bsmp.bouncestyles.compat.flashback;
 
 import com.moulberry.flashback.Flashback;
-import dev.bsmp.bouncestyles.api.data.StyleData;
-import dev.bsmp.bouncestyles.mixin.compat.flashback.ReplayGamePacketHandlerAccessor;
-import dev.bsmp.bouncestyles.mixin.compat.flashback.ReplayServerAccessor;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.world.entity.player.Player;
+import com.moulberry.flashback.action.ActionRegistry;
+import com.moulberry.flashback.keyframe.KeyframeRegistry;
+import com.moulberry.flashback.state.KeyframeTrack;
+import dev.bsmp.bouncestyles.api.data.EquippedStyle;
+import dev.bsmp.bouncestyles.api.style.Category;
+import net.minecraft.world.entity.Avatar;
+
+import java.util.Map;
 
 public class FlashbackCompat {
 
     public static void init() {
-        PayloadTypeRegistry.playS2C().register(SyncPacket.TYPE, SyncPacket.STREAM_CODEC);
-        ClientPlayNetworking.registerGlobalReceiver(SyncPacket.TYPE, (payload, context) -> {
-            if (Flashback.isInReplay())
-                payload.handle();
-        });
+        ActionRegistry.register(ActionBounceStyles.INSTANCE);
+        KeyframeRegistry.register(StyleKeyframe.StyleKeyframeType.INSTANCE);
     }
 
-    public record SyncPacket(int entityId, StyleData styleData) implements CustomPacketPayload {
-        public static final Type<SyncPacket> TYPE = CustomPacketPayload.createType("bounce_styles_sync_style_data_flashback");
-        public static final StreamCodec<FriendlyByteBuf, SyncPacket> STREAM_CODEC = new SyncCodec();
+    public static boolean isReplay() {
+        return Flashback.isInReplay();
+    }
 
-        @Override
-        public Type<? extends CustomPacketPayload> type() {
-            return TYPE;
-        }
+    public static void updateKeyframe(Avatar targetEntity, Map<Category, EquippedStyle> styleMap) {
+        var replayServer = Flashback.getReplayServer();
+        var editorState = replayServer.getEditorState();
+        var stamp = editorState.acquireWrite();
+        try {
+            var scene = editorState.getCurrentScene(stamp);
+            var tick = replayServer.getReplayTick();
 
-        public void handle() {
-            var replayServer = Flashback.getReplayServer();
-            if (replayServer != null) {
-                var server = (ReplayServerAccessor) replayServer;
-                var entity = ((ReplayGamePacketHandlerAccessor) server.getGamePacketHandler()).invokeGetEntityOrPending(entityId);
+            KeyframeTrack styleTrack = null;
+            StyleKeyframe keyframe = null;
 
-                if (entity instanceof Player player) {
-                    StyleData.setEntityData(player, styleData);
+            for (KeyframeTrack track : scene.keyframeTracks) {
+                if (track.keyframeType == StyleKeyframe.StyleKeyframeType.INSTANCE) {
+                    styleTrack = track;
+                    keyframe = (StyleKeyframe) track.keyframesByTick.computeIfAbsent(tick, x -> new StyleKeyframe());
                 }
             }
+
+            if (styleTrack == null) {
+                styleTrack = new KeyframeTrack(StyleKeyframe.StyleKeyframeType.INSTANCE);
+                scene.keyframeTracks.add(styleTrack);
+            }
+            if (keyframe == null)
+                keyframe = new StyleKeyframe();
+
+            keyframe.updateData(targetEntity.getId(), styleMap);
+            styleTrack.keyframesByTick.put(tick, keyframe);
+
+            editorState.markDirty();
         }
-
-        public static class SyncCodec implements StreamCodec<FriendlyByteBuf, SyncPacket> {
-            @Override
-            public SyncPacket decode(FriendlyByteBuf byteBuf) {
-                return new SyncPacket(byteBuf.readInt(), StyleData.STREAM_CODEC.decode(byteBuf));
-            }
-
-            @Override
-            public void encode(FriendlyByteBuf byteBuf, SyncPacket packet) {
-                byteBuf.writeInt(packet.entityId());
-                StyleData.STREAM_CODEC.encode(byteBuf, packet.styleData());
-            }
+        finally {
+            editorState.release(stamp);
         }
     }
-
 }
 //? }

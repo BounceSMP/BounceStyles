@@ -23,8 +23,6 @@ public class BounceStylesFabric implements ModInitializer {
     public void onInitialize() {
         BounceStyles.init();
         DynamicRegistries.registerSynced(BounceStylesRegistries.STYLE_REGISTRY_KEY, Style.CODEC.withLifecycle(Lifecycle.stable()));
-        if (Platform.isModLoaded("flashback"))
-            FlashbackCompat.init();
     }
 
 }

@@ -84,7 +84,6 @@ public class StyleLayerRenderer extends RenderLayer<AvatarRenderState, PlayerMod
         renderState.addGeckolibData(TICKET_CATEGORY, category);
 
         fillRenderState(equippedStyle.getStyle().get(), renderData, renderState, ((GeoRenderState) playerState).getPartialTick());
-        BounceStyles.LOGGER.info(((GeoRenderState) playerState).getGeckolibData(DataTickets.VELOCITY));
 
         return renderState;
     }

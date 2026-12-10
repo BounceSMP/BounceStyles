@@ -4,6 +4,7 @@ import dev.bsmp.bouncestyles.core.client.screen.widgets.button.WardrobeIconButto
 import dev.bsmp.bouncestyles.core.data.config.Config;
 import dev.bsmp.bouncestyles.core.networking.serverbound.OpenStyleScreenServerbound;
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.network.chat.Component;
@@ -43,7 +44,7 @@ public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<Inve
                     this.leftPos + Config.inventoryButtonPosition[0], this.topPos + Config.inventoryButtonPosition[1],
                     "btn_inventory",
                     Component.literal("Open Wardrobe"),
-                    button -> new OpenStyleScreenServerbound().sendToServer()
+                    button -> new OpenStyleScreenServerbound(Minecraft.getInstance().player.getId()).sendToServer()
             ));
         }
     }
