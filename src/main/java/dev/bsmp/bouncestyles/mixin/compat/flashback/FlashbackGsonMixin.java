@@ -1,3 +1,4 @@
+//? if fabric {
 package dev.bsmp.bouncestyles.mixin.compat.flashback;
 
 import com.google.gson.GsonBuilder;
@@ -18,3 +19,4 @@ public abstract class FlashbackGsonMixin {
     }
 
 }
+//?}

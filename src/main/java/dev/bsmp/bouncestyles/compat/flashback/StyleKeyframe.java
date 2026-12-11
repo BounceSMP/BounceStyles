@@ -1,3 +1,4 @@
+//? if fabric {
 package dev.bsmp.bouncestyles.compat.flashback;
 
 import com.google.gson.*;
@@ -16,6 +17,7 @@ import dev.bsmp.bouncestyles.api.data.EquippedStyle;
 import dev.bsmp.bouncestyles.api.data.StyleData;
 import dev.bsmp.bouncestyles.api.style.Category;
 import dev.bsmp.bouncestyles.core.BounceStyles;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.entity.Avatar;
 import org.jetbrains.annotations.Nullable;
@@ -27,14 +29,18 @@ import java.util.UUID;
 
 public class StyleKeyframe extends Keyframe {
 
-    private Map<Integer, StyleData> dataMap = new HashMap<>();
+    private Int2ObjectOpenHashMap<StyleData> dataMap = new Int2ObjectOpenHashMap<>();
 
     public StyleKeyframe() {
         this.interpolationType(InterpolationType.HOLD);
     }
 
     private StyleKeyframe(Map<Integer, StyleData> data) {
-        this.dataMap = new HashMap<>(data);
+        this.dataMap = new Int2ObjectOpenHashMap<>(data);
+    }
+
+    private StyleKeyframe(Int2ObjectOpenHashMap<StyleData> data) {
+        this.dataMap = new Int2ObjectOpenHashMap<>(data);
     }
 
     public void updateData(Integer entityId, Map<Category, EquippedStyle> map) {
@@ -116,7 +122,7 @@ public class StyleKeyframe extends Keyframe {
         }
     }
 
-    public record StyleKeyframeChange(Map<Integer, StyleData> dataMap) implements KeyframeChange {
+    public record StyleKeyframeChange(Int2ObjectOpenHashMap<StyleData> dataMap) implements KeyframeChange {
         @Override
         public void apply(KeyframeHandler keyframeHandler) {
             if (keyframeHandler instanceof ReplayServerKeyframeHandler handler) {
@@ -152,3 +158,4 @@ public class StyleKeyframe extends Keyframe {
     }
 
 }
+//? }

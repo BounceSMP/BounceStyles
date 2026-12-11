@@ -1,3 +1,4 @@
+//? if fabric {
 package dev.bsmp.bouncestyles.compat.flashback;
 
 import com.moulberry.flashback.action.Action;
@@ -5,6 +6,7 @@ import com.moulberry.flashback.playback.ReplayServer;
 import dev.bsmp.bouncestyles.api.data.StyleData;
 import dev.bsmp.bouncestyles.core.BounceStyles;
 import dev.bsmp.bouncestyles.mixin.compat.flashback.ReplayServerAccessor;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -45,7 +47,7 @@ public class ActionBounceStyles implements Action {
         }
     }
 
-    public static void writeToBuffer(RegistryFriendlyByteBuf byteBuf, Map<Integer, StyleData> dataMap) {
+    public static void writeToBuffer(RegistryFriendlyByteBuf byteBuf, Int2ObjectOpenHashMap<StyleData> dataMap) {
         byteBuf.writeResourceKey(Minecraft.getInstance().level.dimension());
         byteBuf.writeVarInt(dataMap.size());
 
@@ -55,3 +57,4 @@ public class ActionBounceStyles implements Action {
         });
     }
 }
+//? }

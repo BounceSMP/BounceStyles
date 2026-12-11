@@ -1,3 +1,4 @@
+//? if fabric {
 package dev.bsmp.bouncestyles.compat.flashback;
 
 import com.moulberry.flashback.Flashback;
@@ -5,6 +6,7 @@ import com.moulberry.flashback.record.Recorder;
 import dev.bsmp.bouncestyles.api.data.StyleData;
 import dev.bsmp.bouncestyles.core.BounceStyles;
 import dev.bsmp.bouncestyles.mixin.compat.flashback.RecorderAccessor;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Avatar;
 
@@ -14,7 +16,7 @@ import java.util.Map;
 public class StyleRecorder {
 
     private static Recorder lastRecorder = null;
-    private static Map<Integer, StyleData> lastStyleDatas = new HashMap<>();
+    private static Int2ObjectOpenHashMap<StyleData> lastStyleDatas = new Int2ObjectOpenHashMap<>();
 
     public static void tick() {
         var recorder = Flashback.RECORDER;
@@ -24,7 +26,7 @@ public class StyleRecorder {
         if (recorder == null || connection == null) return;
         if (!recorder.readyToWrite()) return;
 
-        var changes = new HashMap<Integer, StyleData>();
+        var changes = new Int2ObjectOpenHashMap<StyleData>();
         connection.getLevel().entitiesForRendering().forEach((entity) -> {
             if (entity instanceof Avatar avatar) {
                 var styleData = StyleData.getEntityData(avatar);
@@ -46,7 +48,8 @@ public class StyleRecorder {
 
     public static void reset(Recorder recorder) {
         lastRecorder = recorder;
-        lastStyleDatas = new HashMap<>();
+        lastStyleDatas = new Int2ObjectOpenHashMap<>();
     }
 
 }
+//? }
