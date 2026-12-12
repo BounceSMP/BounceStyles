@@ -2,7 +2,8 @@ package dev.bsmp.bouncestyles.core.networking;
 //~ avatar
 
 import dev.architectury.networking.NetworkManager;
-import dev.bsmp.bouncestyles.core.BounceStyles;
+import dev.bsmp.bouncestyles.compat.ClientCompatManager;
+import dev.bsmp.bouncestyles.compat.flashback.FlashbackCompat;
 import dev.bsmp.bouncestyles.core.client.screen.WardrobeScreen;
 import dev.bsmp.bouncestyles.api.data.StyleData;
 import dev.bsmp.bouncestyles.core.data.preset.ClientPresets;
@@ -19,6 +20,9 @@ public class ClientPacketHandler {
         Entity entity = Minecraft.getInstance().player.level().getEntity(packet.entityId());
         if(entity instanceof Avatar avatar) {
             StyleData.setEntityData(avatar, packet.styleData());
+
+            if (ClientCompatManager.isFlashbackRecording())
+                FlashbackCompat.recordStyleUpdate(avatar, packet.styleData());
         }
     }
 

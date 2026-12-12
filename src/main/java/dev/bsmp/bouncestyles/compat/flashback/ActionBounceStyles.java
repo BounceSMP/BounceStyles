@@ -34,27 +34,18 @@ public class ActionBounceStyles implements Action {
         var dimension = byteBuf.readResourceKey(Registries.DIMENSION);
         var level = replayServer.getLevel(dimension);
 
-        var size = byteBuf.readVarInt();
+        var entityId = byteBuf.readVarInt();
+        var styleData = byteBuf.readLenientJsonWithCodec(StyleData.CODEC);
 
-        for (int i = 0; i < size; i++) {
-            var entityId = byteBuf.readVarInt();
-            var styleData = byteBuf.readLenientJsonWithCodec(StyleData.CODEC);
-
-            var entity = level.getEntity(entityId);
-            if (entity instanceof Avatar avatar) {
-                StyleData.setEntityData(avatar, styleData);
-            }
-        }
+        var entity = level.getEntity(entityId);
+        if (entity instanceof Avatar avatar)
+            StyleData.setEntityData(avatar, styleData);
     }
 
-    public static void writeToBuffer(RegistryFriendlyByteBuf byteBuf, Int2ObjectOpenHashMap<StyleData> dataMap) {
+    public static void writeToBuffer(RegistryFriendlyByteBuf byteBuf, int avatarId, StyleData styleData) {
         byteBuf.writeResourceKey(Minecraft.getInstance().level.dimension());
-        byteBuf.writeVarInt(dataMap.size());
-
-        dataMap.forEach((id, styleData) -> {
-            byteBuf.writeVarInt(id);
-            byteBuf.writeJsonWithCodec(StyleData.CODEC, styleData);
-        });
+        byteBuf.writeVarInt(avatarId);
+        byteBuf.writeJsonWithCodec(StyleData.CODEC, styleData);
     }
 }
 //? }

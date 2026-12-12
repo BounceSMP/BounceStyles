@@ -2,7 +2,6 @@ package dev.bsmp.bouncestyles.core.client.screen;
 
 import dev.bsmp.bouncestyles.api.data.EquippedStyle;
 import dev.bsmp.bouncestyles.compat.ClientCompatManager;
-import dev.bsmp.bouncestyles.compat.flashback.FlashbackCompat;
 import dev.bsmp.bouncestyles.core.BounceStylesRegistries;
 import dev.bsmp.bouncestyles.core.client.screen.widgets.WardrobePresetsWidget;
 import dev.bsmp.bouncestyles.core.client.screen.widgets.WardrobePreviewWidget;
@@ -17,6 +16,9 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+
+//? if fabric
+import dev.bsmp.bouncestyles.compat.flashback.FlashbackCompat;
 
 //? if >= 1.21.5 {
 import net.minecraft.client.input.CharacterEvent;
@@ -280,6 +282,7 @@ public class WardrobeScreen extends Screen {
 
     public void equip(Map<Category, EquippedStyle> map) {
         if (ClientCompatManager.isFlashbackReplay())
+            //? if fabric
             FlashbackCompat.updateKeyframe(targetEntity, map);
         else
             new EquipStyleServerbound(targetEntity.getId(), map).sendToServer();

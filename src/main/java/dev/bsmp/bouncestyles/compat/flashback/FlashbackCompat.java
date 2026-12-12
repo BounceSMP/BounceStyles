@@ -6,7 +6,9 @@ import com.moulberry.flashback.action.ActionRegistry;
 import com.moulberry.flashback.keyframe.KeyframeRegistry;
 import com.moulberry.flashback.state.KeyframeTrack;
 import dev.bsmp.bouncestyles.api.data.EquippedStyle;
+import dev.bsmp.bouncestyles.api.data.StyleData;
 import dev.bsmp.bouncestyles.api.style.Category;
+import dev.bsmp.bouncestyles.mixin.compat.flashback.RecorderAccessor;
 import net.minecraft.world.entity.Avatar;
 
 import java.util.Map;
@@ -18,8 +20,20 @@ public class FlashbackCompat {
         KeyframeRegistry.register(StyleKeyframe.StyleKeyframeType.INSTANCE);
     }
 
+    public static boolean isRecording() {
+        return Flashback.RECORDER != null;
+    }
+
     public static boolean isReplay() {
         return Flashback.isInReplay();
+    }
+
+    public static void recordStyleUpdate(Avatar entity, StyleData styleData) {
+        ((RecorderAccessor) Flashback.RECORDER).getAsyncReplaySaver().submit(replayWriter -> {
+            replayWriter.startAction(ActionBounceStyles.INSTANCE);
+            ActionBounceStyles.writeToBuffer(replayWriter.friendlyByteBuf(), entity.getId(), styleData);
+            replayWriter.finishAction(ActionBounceStyles.INSTANCE);
+        });
     }
 
     public static void updateKeyframe(Avatar targetEntity, Map<Category, EquippedStyle> styleMap) {
