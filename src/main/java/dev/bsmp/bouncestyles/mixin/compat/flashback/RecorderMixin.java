@@ -1,9 +1,11 @@
+//? if fabric {
+//~ avatar
 package dev.bsmp.bouncestyles.mixin.compat.flashback;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.moulberry.flashback.record.Recorder;
 import dev.bsmp.bouncestyles.api.data.StyleData;
-import dev.bsmp.bouncestyles.compat.flashback.FlashbackCompat;
+import dev.bsmp.bouncestyles.compat.fabric.flashback.FlashbackCompat;
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Avatar;
@@ -26,3 +28,4 @@ public abstract class RecorderMixin {
     }
 
 }
+//? }

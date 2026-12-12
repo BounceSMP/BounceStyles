@@ -1,3 +1,4 @@
+//~ avatar
 package dev.bsmp.bouncestyles.mixin.common;
 
 import dev.bsmp.bouncestyles.core.BounceStyles;
@@ -16,6 +17,7 @@ public abstract class EntityMixin {
 
     @Inject(method = "startSeenByPlayer", at = @At("HEAD"))
     void syncStyle(ServerPlayer player, CallbackInfo ci) {
+        //~ if >= 1.21.5 'Player' -> 'Avatar'
         if(((Object) this) instanceof Avatar seen) {
             BounceStyles.startTrackingEntity(player, seen);
         }

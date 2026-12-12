@@ -3,7 +3,6 @@ package dev.bsmp.bouncestyles.core.networking;
 
 import dev.architectury.networking.NetworkManager;
 import dev.bsmp.bouncestyles.compat.ClientCompatManager;
-import dev.bsmp.bouncestyles.compat.flashback.FlashbackCompat;
 import dev.bsmp.bouncestyles.core.client.screen.WardrobeScreen;
 import dev.bsmp.bouncestyles.api.data.StyleData;
 import dev.bsmp.bouncestyles.core.data.preset.ClientPresets;
@@ -15,14 +14,20 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.Entity;
 
+//? if fabric
+import dev.bsmp.bouncestyles.compat.fabric.flashback.FlashbackCompat;
+
 public class ClientPacketHandler {
     public static void handleSyncStyleData(NetworkManager.PacketContext context, SyncStyleDataClientbound packet) {
         Entity entity = Minecraft.getInstance().player.level().getEntity(packet.entityId());
+
         if(entity instanceof Avatar avatar) {
             StyleData.setEntityData(avatar, packet.styleData());
 
+            //? if fabric {
             if (ClientCompatManager.isFlashbackRecording())
                 FlashbackCompat.recordStyleUpdate(avatar, packet.styleData());
+            //? }
         }
     }
 

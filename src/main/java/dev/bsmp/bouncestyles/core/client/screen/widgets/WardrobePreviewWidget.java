@@ -1,14 +1,14 @@
+//~ avatar
 package dev.bsmp.bouncestyles.core.client.screen.widgets;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Avatar;
-import net.minecraft.world.entity.player.Player;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-
 
 //? if >= 1.21.5 {
 import net.minecraft.client.Minecraft;
@@ -19,11 +19,13 @@ import net.minecraft.client.input.MouseButtonEvent;
 //? }
 
 public class WardrobePreviewWidget extends AbstractWidget implements WardrobeWidget {
+    //~ if >= 1.21.5 'Player' -> 'Avatar'
     private Avatar previewEntity;
     float previewRotation;
 
+    //~ if >= 1.21.5 'Player' -> 'Avatar'
     public WardrobePreviewWidget(int x, int y, int width, int height, Avatar target) {
-        super(x, y, width, height, Component.literal("Player Preview"));
+        super(x, y, width, height, Component.literal("Avatar Preview"));
         this.previewEntity = target;
     }
 
@@ -66,12 +68,12 @@ public class WardrobePreviewWidget extends AbstractWidget implements WardrobeWid
                 pos1.x(), pos1.y(), pos2.x(), pos2.y()
         );
         //? } elif >= 1.21.1 {
-        /*Vector3f translate = new Vector3f(0.0F,  (previewPlayer.getBbHeight() / 2.0F) + 0.1f, 0.0F);
-        InventoryScreen.renderEntityInInventory(guiGraphics, getX() + (getWidth() / 2), getY() + (getHeight() / 2), scale / previewPlayer.getScale(), translate, new Quaternionf().rotateZ((float) Math.PI).rotateY(previewRotation), new Quaternionf(), previewPlayer);
+        /*Vector3f translate = new Vector3f(0.0F,  (previewEntity.getBbHeight() / 2.0F) + 0.1f, 0.0F);
+        InventoryScreen.renderEntityInInventory(guiGraphics, getX() + (getWidth() / 2), getY() + (getHeight() / 2), scale / previewEntity.getScale(), translate, new Quaternionf().rotateZ((float) Math.PI).rotateY(previewRotation), new Quaternionf(), previewEntity);
         *///? } else {
         /*guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(0, (this.height / 3f), 0);
-        InventoryScreen.renderEntityInInventory(guiGraphics, getX() + (getWidth() / 2), getY() + (getHeight() / 2), (int) (scale / previewPlayer.getScale()), new Quaternionf().rotateZ((float) Math.PI).rotateY(previewRotation), new Quaternionf(), previewPlayer);
+        InventoryScreen.renderEntityInInventory(guiGraphics, getX() + (getWidth() / 2), getY() + (getHeight() / 2), (int) (scale / previewAvatar.getScale()), new Quaternionf().rotateZ((float) Math.PI).rotateY(previewRotation), new Quaternionf(), previewAvatar);
         guiGraphics.pose().popPose();
         *///? }
 

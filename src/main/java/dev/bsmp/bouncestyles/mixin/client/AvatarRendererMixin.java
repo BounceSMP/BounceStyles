@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import software.bernie.geckolib.constant.DataTickets;
 import software.bernie.geckolib.renderer.base.GeoRenderState;
 //? if fabric
-import dev.bsmp.bouncestyles.compat.flashback.FlashbackCompat;
+import dev.bsmp.bouncestyles.compat.fabric.flashback.FlashbackCompat;
 
 @Mixin(AvatarRenderer.class)
 @MixinEnvironment(type = MixinEnvironment.Env.CLIENT)

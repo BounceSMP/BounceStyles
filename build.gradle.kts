@@ -132,7 +132,7 @@ stonecutter {
 
     replacements.string(current.parsed >= "1.21.9", "avatar") {
         replace("entity.player.Player", "entity.Avatar")
-        replace("Player", "Avatar")
+        replace("Player avatar", "Avatar avatar")
     }
 
     replacements.string(current.parsed >= "1.21.5") {

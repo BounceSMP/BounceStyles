@@ -1,21 +1,17 @@
 //? if fabric {
-package dev.bsmp.bouncestyles.compat.flashback;
+//~ avatar
+package dev.bsmp.bouncestyles.compat.fabric.flashback;
 
 import com.moulberry.flashback.action.Action;
 import com.moulberry.flashback.playback.ReplayServer;
 import dev.bsmp.bouncestyles.api.data.StyleData;
 import dev.bsmp.bouncestyles.core.BounceStyles;
 import dev.bsmp.bouncestyles.mixin.compat.flashback.ReplayServerAccessor;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Avatar;
-import net.minecraft.world.entity.Entity;
-
-import java.util.HashMap;
-import java.util.Map;
 
 public class ActionBounceStyles implements Action {
     public static final ActionBounceStyles INSTANCE = new ActionBounceStyles();
@@ -35,6 +31,7 @@ public class ActionBounceStyles implements Action {
         var level = replayServer.getLevel(dimension);
 
         var entityId = byteBuf.readVarInt();
+        //~ if >1.21.5 'readJsonWithCodec' -> 'readLenientJsonWithCodec'
         var styleData = byteBuf.readLenientJsonWithCodec(StyleData.CODEC);
 
         var entity = level.getEntity(entityId);

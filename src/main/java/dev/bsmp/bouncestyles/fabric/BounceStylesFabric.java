@@ -2,12 +2,10 @@
 package dev.bsmp.bouncestyles.fabric;
 
 import com.mojang.serialization.Lifecycle;
-import dev.architectury.platform.Platform;
 import dev.bsmp.bouncestyles.api.data.StyleData;
 import dev.bsmp.bouncestyles.api.style.Style;
 import dev.bsmp.bouncestyles.core.BounceStyles;
 import dev.bsmp.bouncestyles.core.BounceStylesRegistries;
-import dev.bsmp.bouncestyles.compat.flashback.FlashbackCompat;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;

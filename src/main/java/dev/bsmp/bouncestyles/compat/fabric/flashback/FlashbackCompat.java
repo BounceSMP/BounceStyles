@@ -1,5 +1,6 @@
 //? if fabric {
-package dev.bsmp.bouncestyles.compat.flashback;
+//~ avatar
+package dev.bsmp.bouncestyles.compat.fabric.flashback;
 
 import com.moulberry.flashback.Flashback;
 import com.moulberry.flashback.action.ActionRegistry;
@@ -31,6 +32,7 @@ public class FlashbackCompat {
         return Flashback.isInReplay();
     }
 
+    //~ if >= 1.21.5 'Player' -> 'Avatar' {
     public static void recordStyleUpdate(Avatar entity, StyleData styleData) {
         ((RecorderAccessor) Flashback.RECORDER).getAsyncReplaySaver().submit(replayWriter -> {
             replayWriter.startAction(ActionBounceStyles.INSTANCE);
@@ -73,6 +75,7 @@ public class FlashbackCompat {
             editorState.release(stamp);
         }
     }
+    //~ }
 
     public static void setOverrides(Int2ObjectOpenHashMap<StyleKeyframeData> map) {
         var data = new Int2ObjectOpenHashMap<StyleData>();

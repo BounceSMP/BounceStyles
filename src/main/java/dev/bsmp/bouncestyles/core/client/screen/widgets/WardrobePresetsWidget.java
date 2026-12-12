@@ -351,7 +351,7 @@ public class WardrobePresetsWidget extends AbstractSelectionList<WardrobePresets
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             if (!this.keybindButton.mouseClicked(mouseX, mouseY, button)) {
                 if (this.isGlobal || !this.deleteButton.mouseClicked(mouseX, mouseY, button)) {
-                    new EquipStyleServerbound(this.preset.toMap()).sendToServer();
+                    this.parentWidget.parentScreen.equip(this.preset.toMap());
                     Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
                     return true;
                 }

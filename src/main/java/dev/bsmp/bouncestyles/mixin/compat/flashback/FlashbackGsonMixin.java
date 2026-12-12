@@ -4,7 +4,7 @@ package dev.bsmp.bouncestyles.mixin.compat.flashback;
 import com.google.gson.GsonBuilder;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.moulberry.flashback.FlashbackGson;
-import dev.bsmp.bouncestyles.compat.flashback.StyleKeyframe;
+import dev.bsmp.bouncestyles.compat.fabric.flashback.StyleKeyframe;
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

@@ -1,15 +1,13 @@
 //? if fabric {
+//~ avatar
 package dev.bsmp.bouncestyles.mixin.compat.flashback;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.moulberry.flashback.editor.ui.windows.SelectedEntityPopup;
 import com.moulberry.flashback.state.EditorState;
-import dev.bsmp.bouncestyles.api.data.StyleData;
-import dev.bsmp.bouncestyles.core.BounceStyles;
 import dev.bsmp.bouncestyles.core.networking.serverbound.OpenStyleScreenServerbound;
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
 import imgui.moulberry90.ImGui;
-import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;

@@ -1,5 +1,5 @@
 //? if fabric {
-package dev.bsmp.bouncestyles.compat.flashback;
+package dev.bsmp.bouncestyles.compat.fabric.flashback;
 
 import com.google.gson.*;
 import com.mojang.serialization.JsonOps;
@@ -10,11 +10,10 @@ import com.moulberry.flashback.keyframe.handler.KeyframeHandler;
 import com.moulberry.flashback.keyframe.handler.ReplayServerKeyframeHandler;
 import com.moulberry.flashback.keyframe.interpolation.InterpolationType;
 import dev.bsmp.bouncestyles.api.data.EquippedStyle;
-import dev.bsmp.bouncestyles.api.data.StyleData;
 import dev.bsmp.bouncestyles.api.style.Category;
 import dev.bsmp.bouncestyles.core.BounceStyles;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.lang.reflect.Type;
 import java.util.Map;

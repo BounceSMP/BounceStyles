@@ -138,8 +138,8 @@ public class UnlockManager {
         //? if >= 1.21.11 {
         return player.permissions().hasPermission(getRequiredPermission());
         //? } else {
-//        return player.hasPermissions(Config.unlockBypassPermissionLevel);
-        //? }
+        /*return player.hasPermissions(Config.unlockBypassPermissionLevel);
+        *///? }
     }
 
     //? if >= 1.21.11 {

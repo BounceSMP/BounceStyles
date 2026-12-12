@@ -1,3 +1,4 @@
+//~ avatar
 package dev.bsmp.bouncestyles.core.networking;
 
 import dev.architectury.networking.NetworkManager;
@@ -39,8 +40,9 @@ public class ServerPacketHandler {
 
     public static void handleOpenStyleScreen(NetworkManager.PacketContext context, OpenStyleScreenServerbound packet) {
         var sender = (ServerPlayer) context.getPlayer();
-        var entity = context.getPlayer().level().getEntity(packet.targetEntityId());
+        var entity = sender.level().getEntity(packet.targetEntityId());
 
+        //~ if >= 1.21.5 'Player' -> 'Avatar'
         if (entity instanceof Avatar target) {
             if (target == sender) {
                 var unlocks = UnlockManager.requiresUnlocks(sender) ? UnlockManager.readUnlockData(sender).orElse(Set.of()).stream().toList() : null;
@@ -50,7 +52,7 @@ public class ServerPacketHandler {
                 if (sender.isCreative() || UnlockManager.hasPermission(sender))
                     new OpenWardrobeUIClientbound(packet.targetEntityId(), Optional.empty()).sendToPlayer(sender);
                 else
-                    BounceStyles.LOGGER.warn("Player '{}' requested to edit Styles for another entity, but lacks permission.", sender.getPlainTextName());
+                    BounceStyles.LOGGER.warn("Avatar '{}' requested to edit Styles for another entity, but lacks permission.", sender.getDisplayName().getString());
             }
         }
     }

@@ -23,7 +23,6 @@ import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -31,6 +30,9 @@ import net.minecraft.world.item.ItemStack;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Optional;
+
+//~ if >= 1.21.5 'entity.player.Player' -> 'entity.Avatar'
+import net.minecraft.world.entity.Avatar;
 
 //? if >= 1.21.5
 import net.minecraft.server.permissions.Permissions;
@@ -158,6 +160,7 @@ public class StyleCommand {
 
     //Functions
     private static int equipScreen(CommandContext<CommandSourceStack> context, Entity entity) throws CommandSyntaxException {
+        //~ if >= 1.21.5 'Player' -> 'Avatar'
         if (entity instanceof Avatar targetEntity) {
             var sender = context.getSource().getPlayerOrException();
             if (sender == targetEntity || sender.isCreative() || UnlockManager.hasPermission(sender)) {
@@ -172,6 +175,7 @@ public class StyleCommand {
     }
 
     private static int equip(CommandContext<CommandSourceStack> context, Entity entity, Category slot, Identifier id, boolean forced) {
+        //~ if >= 1.21.5 'Player' -> 'Avatar'
         if (entity instanceof Avatar target) {
             if (id == null || BounceStylesRegistries.idExists(id)) {
                 Style style = id != null ? BounceStylesRegistries.getStyle(id).orElse(null) : null;

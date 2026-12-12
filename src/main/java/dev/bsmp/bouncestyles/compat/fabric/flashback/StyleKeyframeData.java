@@ -1,4 +1,4 @@
-package dev.bsmp.bouncestyles.compat.flashback;
+package dev.bsmp.bouncestyles.compat.fabric.flashback;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

@@ -1,3 +1,4 @@
+//~ avatar
 package dev.bsmp.bouncestyles.api.data;
 
 import com.mojang.serialization.Codec;
@@ -168,10 +169,12 @@ public class StyleData {
             new SyncStyleDataClientbound(avatar.getId(), styleData).sendToTrackingPlayers(avatar);
     }
 
+    //~ if >= 1.21.5 'Player' -> 'Avatar' {
     public static void copyFrom(Avatar oldAvatar, Avatar newAvatar) {
         StyleData styleData = StyleData.getEntityData(oldAvatar);
         StyleData.setEntityData(newAvatar, styleData);
     }
+    //~ }
 
     public void write(FriendlyByteBuf buf) {
         buf.writeJsonWithCodec(CODEC, this);

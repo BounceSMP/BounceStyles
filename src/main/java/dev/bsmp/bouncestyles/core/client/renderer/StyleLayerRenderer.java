@@ -42,7 +42,7 @@ import java.util.Objects;
 import static dev.bsmp.bouncestyles.core.client.renderer.StyleDataTickets.*;
 
 //? if fabric
-import dev.bsmp.bouncestyles.compat.flashback.FlashbackCompat;
+import dev.bsmp.bouncestyles.compat.fabric.flashback.FlashbackCompat;
 
 @SuppressWarnings("UnstableApiUsage")
 public class StyleLayerRenderer extends RenderLayer<AvatarRenderState, PlayerModel> implements GeoRenderer<Style, StyleLayerRenderer.RenderData, GeoRenderState.Impl> {

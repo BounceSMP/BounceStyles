@@ -1,3 +1,4 @@
+//~ avatar
 package dev.bsmp.bouncestyles.core.client.screen;
 
 import dev.bsmp.bouncestyles.api.data.EquippedStyle;
@@ -16,15 +17,15 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Avatar;
 
 //? if fabric
-import dev.bsmp.bouncestyles.compat.flashback.FlashbackCompat;
+import dev.bsmp.bouncestyles.compat.fabric.flashback.FlashbackCompat;
 
 //? if >= 1.21.5 {
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.world.entity.Avatar;
 //? }
 
 import java.util.Comparator;
@@ -37,6 +38,7 @@ public class WardrobeScreen extends Screen {
     private static Category lastCategory;
     private static String lastSearch = "";
 
+    //~ if >= 1.21.5 'Player' -> 'Avatar'
     public static Avatar targetEntity;
     List<Identifier> unlockedStyles;
 
@@ -52,6 +54,7 @@ public class WardrobeScreen extends Screen {
     int previewRight;
     int topBarHeight;
 
+    //~ if >= 1.21.5 'Player' -> 'Avatar'
     public WardrobeScreen(Avatar targetEntity, List<Identifier> unlocks) {
         super(Component.literal("Wardrobe Screen"));
         WardrobeScreen.targetEntity = targetEntity;
@@ -281,10 +284,11 @@ public class WardrobeScreen extends Screen {
     }
 
     public void equip(Map<Category, EquippedStyle> map) {
+        //? if fabric {
         if (ClientCompatManager.isFlashbackReplay())
-            //? if fabric
             FlashbackCompat.updateKeyframe(targetEntity, map);
         else
+        //? }
             new EquipStyleServerbound(targetEntity.getId(), map).sendToServer();
     }
 }
