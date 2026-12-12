@@ -25,7 +25,6 @@ public abstract class KeyframeTypeAdapterMixin {
     private void bounceStyles$deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context, CallbackInfoReturnable<Keyframe> cir) {
         JsonObject jsonObject = json.getAsJsonObject();
         if (jsonObject.has("type") && jsonObject.get("type").getAsString().equalsIgnoreCase(StyleKeyframe.StyleKeyframeType.INSTANCE.id())) {
-            BounceStyles.LOGGER.info("DESERIALIZE STYLE KEYFRAME");
             Keyframe keyframe = (Keyframe) context.deserialize(json, StyleKeyframe.class);
             keyframe.interpolationType(InterpolationType.HOLD);
             cir.setReturnValue(keyframe);
@@ -35,7 +34,6 @@ public abstract class KeyframeTypeAdapterMixin {
     @Inject(method = "serialize(Lcom/moulberry/flashback/keyframe/Keyframe;Ljava/lang/reflect/Type;Lcom/google/gson/JsonSerializationContext;)Lcom/google/gson/JsonElement;", at = @At("HEAD"), cancellable = true)
     private void bounceStyles$serialize(Keyframe src, Type typeOfSrc, JsonSerializationContext context, CallbackInfoReturnable<JsonElement> cir) {
         if (src instanceof StyleKeyframe keyframe) {
-            BounceStyles.LOGGER.info("SERIALIZE STYLE KEYFRAME");
             var jsonObject = (JsonObject) context.serialize(keyframe);
             jsonObject.addProperty("type", StyleKeyframe.StyleKeyframeType.INSTANCE.id());
             jsonObject.add("interpolation_type", context.serialize(InterpolationType.HOLD));

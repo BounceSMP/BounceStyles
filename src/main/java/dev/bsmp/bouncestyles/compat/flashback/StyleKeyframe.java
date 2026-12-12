@@ -22,23 +22,23 @@ import java.util.TreeMap;
 
 public class StyleKeyframe extends Keyframe {
 
-    private Int2ObjectOpenHashMap<StyleData> dataMap = new Int2ObjectOpenHashMap<>();
+    private Int2ObjectOpenHashMap<StyleKeyframeData> dataMap = new Int2ObjectOpenHashMap<>();
 
     public StyleKeyframe() {
         this.interpolationType(InterpolationType.HOLD);
     }
 
-    private StyleKeyframe(Map<Integer, StyleData> data) {
+    private StyleKeyframe(Map<Integer, StyleKeyframeData> data) {
         this.dataMap = new Int2ObjectOpenHashMap<>(data);
     }
 
-    private StyleKeyframe(Int2ObjectOpenHashMap<StyleData> data) {
+    private StyleKeyframe(Int2ObjectOpenHashMap<StyleKeyframeData> data) {
         this.dataMap = new Int2ObjectOpenHashMap<>(data);
     }
 
     public void updateData(Integer entityId, Map<Category, EquippedStyle> map) {
-        var styleData = this.dataMap.computeIfAbsent(entityId, x -> new StyleData());
-        map.forEach(styleData::equipStyle);
+        var styleData = this.dataMap.computeIfAbsent(entityId, x -> new StyleKeyframeData());
+        map.forEach(styleData::set);
     }
 
     @Override
@@ -53,7 +53,7 @@ public class StyleKeyframe extends Keyframe {
 
     @Override
     public @Nullable KeyframeChange createChange() {
-        return new StyleKeyframeChange(this.dataMap);
+        return new StyleKeyframeChange(new Int2ObjectOpenHashMap<>(this.dataMap));
     }
 
     @Override
@@ -128,7 +128,7 @@ public class StyleKeyframe extends Keyframe {
         }
     }
 
-    public record StyleKeyframeChange(Int2ObjectOpenHashMap<StyleData> dataMap) implements KeyframeChange {
+    public record StyleKeyframeChange(Int2ObjectOpenHashMap<StyleKeyframeData> dataMap) implements KeyframeChange {
         private StyleKeyframeChange() {
             this(new Int2ObjectOpenHashMap<>());
         }
@@ -148,11 +148,11 @@ public class StyleKeyframe extends Keyframe {
         @Override
         public StyleKeyframe deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
             var jsonObj = json.getAsJsonObject();
-            var map = new Int2ObjectOpenHashMap<StyleData>();
+            var map = new Int2ObjectOpenHashMap<StyleKeyframeData>();
 
             jsonObj.get("data").getAsJsonArray().forEach(jsonElement -> {
                 var obj = jsonElement.getAsJsonObject();
-                StyleData.CODEC
+                StyleKeyframeData.CODEC
                         .parse(JsonOps.INSTANCE, obj.get("style_data"))
                         .resultOrPartial(BounceStyles.LOGGER::error).
                         ifPresent(data -> map.put(obj.get("entity_id").getAsInt(), data));
@@ -168,7 +168,7 @@ public class StyleKeyframe extends Keyframe {
 
             keyframe.dataMap.forEach((id, styleData) -> {
                 var obj = new JsonObject();
-                StyleData.CODEC
+                StyleKeyframeData.CODEC
                         .encodeStart(JsonOps.INSTANCE, styleData)
                         .resultOrPartial(BounceStyles.LOGGER::error)
                         .ifPresent(style_data -> {

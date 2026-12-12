@@ -74,8 +74,12 @@ public class FlashbackCompat {
         }
     }
 
-    public static void setOverrides(Int2ObjectOpenHashMap<StyleData> map) {
-        styleOverrides = new Int2ObjectOpenHashMap<>(map);
+    public static void setOverrides(Int2ObjectOpenHashMap<StyleKeyframeData> map) {
+        var data = new Int2ObjectOpenHashMap<StyleData>();
+        map.forEach((id, styleKeyframeData) ->
+            data.put(id, styleKeyframeData.toStyleData())
+        );
+        styleOverrides = data;
     }
 
     public static @Nullable Map<Integer, StyleData> getReplayStyleOverrides() {

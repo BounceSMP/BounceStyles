@@ -1,12 +1,10 @@
 package dev.bsmp.bouncestyles.api.data;
-//~ avatar
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.bsmp.bouncestyles.api.style.Category;
 import dev.bsmp.bouncestyles.api.style.Style;
 import dev.bsmp.bouncestyles.api.style.StylePreset;
-import dev.bsmp.bouncestyles.core.BounceStyles;
 import dev.bsmp.bouncestyles.core.BounceStylesRegistries;
 import dev.bsmp.bouncestyles.core.client.BounceStylesClient;
 import dev.bsmp.bouncestyles.core.data.attached.StyleDataAttachment;
@@ -20,6 +18,8 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 import java.util.stream.Collectors;
+
+//~ avatar
 
 public class StyleData {
     private final Set<String> hiddenParts = new HashSet<>();
