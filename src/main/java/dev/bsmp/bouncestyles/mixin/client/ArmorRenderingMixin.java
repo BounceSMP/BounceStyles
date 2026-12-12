@@ -3,9 +3,11 @@ package dev.bsmp.bouncestyles.mixin.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.bsmp.bouncestyles.api.data.StyleData;
+import dev.bsmp.bouncestyles.compat.ClientCompatManager;
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.entity.EquipmentSlot;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -26,6 +28,9 @@ import net.minecraft.world.entity.Avatar;
 import net.minecraft.client.renderer.MultiBufferSource;
 *///? }
 
+//? if fabric
+import dev.bsmp.bouncestyles.compat.flashback.FlashbackCompat;
+
 @Mixin(value = HumanoidArmorLayer.class, priority = 1)
 @MixinEnvironment(type = MixinEnvironment.Env.CLIENT)
 //? if >= 1.21.11 {
@@ -41,8 +46,16 @@ public abstract class ArmorRenderingMixin<S extends HumanoidRenderState, M exten
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/layers/HumanoidArmorLayer;renderArmorPiece(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V")
     )
     private void bounceStyles$hideSlot(HumanoidArmorLayer instance, PoseStack poseStack, SubmitNodeCollector nodeCollector, ItemStack item, EquipmentSlot slot, int packedLight, S renderState, @Local S humanoidRenderState) {
-        if (humanoidRenderState instanceof GeoRenderState state) {
+        if (humanoidRenderState instanceof AvatarRenderState avatarRenderState && humanoidRenderState instanceof GeoRenderState state) {
             StyleData styleData = state.getGeckolibData(StyleDataTickets.TICKET_STYLE_DATA);
+
+            //? if fabric {
+            if (ClientCompatManager.isFlashbackReplay()) {
+                var data = FlashbackCompat.getReplayStyleOverrides().get(avatarRenderState.id);
+                if (data != null) styleData = data;
+            }
+            //? }
+
             if (styleData != null && !styleData.isEquipmentSlotVisible(slot)) return;
             renderArmorPiece(poseStack, nodeCollector, item, slot, packedLight, humanoidRenderState);
         }

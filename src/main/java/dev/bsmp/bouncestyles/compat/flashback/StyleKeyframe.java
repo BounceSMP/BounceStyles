@@ -2,31 +2,23 @@
 package dev.bsmp.bouncestyles.compat.flashback;
 
 import com.google.gson.*;
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.moulberry.flashback.keyframe.Keyframe;
 import com.moulberry.flashback.keyframe.KeyframeType;
 import com.moulberry.flashback.keyframe.change.KeyframeChange;
 import com.moulberry.flashback.keyframe.handler.KeyframeHandler;
-import com.moulberry.flashback.keyframe.handler.MinecraftKeyframeHandler;
 import com.moulberry.flashback.keyframe.handler.ReplayServerKeyframeHandler;
 import com.moulberry.flashback.keyframe.interpolation.InterpolationType;
-import com.moulberry.flashback.state.EditorState;
-import com.moulberry.flashback.state.EditorStateManager;
 import dev.bsmp.bouncestyles.api.data.EquippedStyle;
 import dev.bsmp.bouncestyles.api.data.StyleData;
 import dev.bsmp.bouncestyles.api.style.Category;
 import dev.bsmp.bouncestyles.core.BounceStyles;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import net.minecraft.core.UUIDUtil;
-import net.minecraft.world.entity.Avatar;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Type;
-import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
+import java.util.TreeMap;
 
 public class StyleKeyframe extends Keyframe {
 
@@ -121,20 +113,29 @@ public class StyleKeyframe extends Keyframe {
         public boolean supportsHandler(KeyframeHandler handler) {
             return handler instanceof ReplayServerKeyframeHandler;
         }
+
+        @Override
+        public boolean hasCustomKeyframeChangeCalculation() {
+            return true;
+        }
+
+        @Override
+        public KeyframeChange customKeyframeChange(TreeMap<Integer, Keyframe> keyframes, float tick) {
+            if (keyframes.isEmpty()) return null;
+            var keyframe = keyframes.floorEntry((int) tick);
+            if (keyframe != null) return keyframe.getValue().createChange();
+            return new StyleKeyframeChange();
+        }
     }
 
     public record StyleKeyframeChange(Int2ObjectOpenHashMap<StyleData> dataMap) implements KeyframeChange {
+        private StyleKeyframeChange() {
+            this(new Int2ObjectOpenHashMap<>());
+        }
+
         @Override
         public void apply(KeyframeHandler keyframeHandler) {
-            if (keyframeHandler instanceof ReplayServerKeyframeHandler handler) {
-                var level = handler.replayServer().overworld();
-
-                this.dataMap().forEach((id, styleData) -> {
-                    var entity = level.getEntity(id);
-                    if (entity instanceof Avatar avatar)
-                        StyleData.setEntityData(avatar, styleData);
-                });
-            }
+            FlashbackCompat.setOverrides(this.dataMap);
         }
 
         @Override

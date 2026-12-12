@@ -9,11 +9,14 @@ import dev.bsmp.bouncestyles.api.data.EquippedStyle;
 import dev.bsmp.bouncestyles.api.data.StyleData;
 import dev.bsmp.bouncestyles.api.style.Category;
 import dev.bsmp.bouncestyles.mixin.compat.flashback.RecorderAccessor;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.world.entity.Avatar;
 
+import javax.annotation.Nullable;
 import java.util.Map;
 
 public class FlashbackCompat {
+    private static Int2ObjectOpenHashMap<StyleData> styleOverrides = new Int2ObjectOpenHashMap<>();
 
     public static void init() {
         ActionRegistry.register(ActionBounceStyles.INSTANCE);
@@ -69,6 +72,14 @@ public class FlashbackCompat {
         finally {
             editorState.release(stamp);
         }
+    }
+
+    public static void setOverrides(Int2ObjectOpenHashMap<StyleData> map) {
+        styleOverrides = new Int2ObjectOpenHashMap<>(map);
+    }
+
+    public static @Nullable Map<Integer, StyleData> getReplayStyleOverrides() {
+        return styleOverrides;
     }
 }
 //? }
