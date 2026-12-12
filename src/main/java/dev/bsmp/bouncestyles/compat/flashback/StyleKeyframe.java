@@ -4,6 +4,7 @@ package dev.bsmp.bouncestyles.compat.flashback;
 import com.google.gson.*;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.moulberry.flashback.keyframe.Keyframe;
 import com.moulberry.flashback.keyframe.KeyframeType;
 import com.moulberry.flashback.keyframe.change.KeyframeChange;
@@ -143,17 +144,42 @@ public class StyleKeyframe extends Keyframe {
     }
 
     public static class TypeAdapter implements JsonSerializer<StyleKeyframe>, JsonDeserializer<StyleKeyframe> {
-        private static final Codec<Map<Integer, StyleData>> CODEC = Codec.unboundedMap(Codec.INT, StyleData.CODEC);
-
         @Override
         public StyleKeyframe deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
-            var map = CODEC.parse(JsonOps.INSTANCE, json.getAsJsonObject()).resultOrPartial(BounceStyles.LOGGER::error).orElse(Map.of());
+            var jsonObj = json.getAsJsonObject();
+            var map = new Int2ObjectOpenHashMap<StyleData>();
+
+            jsonObj.get("data").getAsJsonArray().forEach(jsonElement -> {
+                var obj = jsonElement.getAsJsonObject();
+                StyleData.CODEC
+                        .parse(JsonOps.INSTANCE, obj.get("style_data"))
+                        .resultOrPartial(BounceStyles.LOGGER::error).
+                        ifPresent(data -> map.put(obj.get("entity_id").getAsInt(), data));
+            });
+
             return new StyleKeyframe(map);
         }
 
         @Override
         public JsonElement serialize(StyleKeyframe keyframe, Type type, JsonSerializationContext context) {
-            return CODEC.encodeStart(JsonOps.INSTANCE, keyframe.dataMap).resultOrPartial(BounceStyles.LOGGER::error).orElse(new JsonObject());
+            var json = new JsonObject();
+            var array = new JsonArray();
+
+            keyframe.dataMap.forEach((id, styleData) -> {
+                var obj = new JsonObject();
+                StyleData.CODEC
+                        .encodeStart(JsonOps.INSTANCE, styleData)
+                        .resultOrPartial(BounceStyles.LOGGER::error)
+                        .ifPresent(style_data -> {
+                            obj.addProperty("entity_id", id);
+                            obj.add("style_data", style_data);
+                            array.add(obj);
+                        });
+            });
+
+            json.add("data", array);
+            json.addProperty("type", StyleKeyframeType.INSTANCE.id());
+            return json;
         }
     }
 
