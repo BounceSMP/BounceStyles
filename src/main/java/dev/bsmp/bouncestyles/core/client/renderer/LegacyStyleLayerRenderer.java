@@ -7,6 +7,7 @@ import dev.bsmp.bouncestyles.api.animation.StyleAnimState;
 import dev.bsmp.bouncestyles.api.style.Category;
 import dev.bsmp.bouncestyles.api.data.EquippedStyle;
 import dev.bsmp.bouncestyles.api.style.Style;
+import dev.bsmp.bouncestyles.compat.ClientCompatManager;
 import dev.bsmp.bouncestyles.core.BounceStyles;
 import dev.bsmp.bouncestyles.api.data.StyleData;
 import net.minecraft.client.Minecraft;
@@ -31,6 +32,9 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 import java.util.HashMap;
 import java.util.List;
+
+//? if fabric
+import dev.bsmp.bouncestyles.compat.fabric.flashback.FlashbackCompat;
 
 public class LegacyStyleLayerRenderer extends RenderLayer<Player, PlayerModel<Player>> implements GeoRenderer<Style> {
     private static final StyleGeoModel geoModel = new StyleGeoModel();
@@ -57,6 +61,13 @@ public class LegacyStyleLayerRenderer extends RenderLayer<Player, PlayerModel<Pl
     public void render(PoseStack poseStack, MultiBufferSource vertexConsumers, int light, Player player, float limbSwing, float limbSwingAmount, float partialTick, float animationProgress, float headYaw, float headPitch) {
         this.currentPlayer = player;
         StyleData styleData = StyleData.getEntityData(player);
+
+        //? if fabric {
+        if (ClientCompatManager.isFlashbackReplay()) {
+            var override = FlashbackCompat.getReplayStyleOverrides().get(player.getId());
+            if (override != null) styleData = override;
+        }
+        //? }
 
         poseStack.translate(0.0D, 1.497F, 0.0D);
         poseStack.scale(-1.005F, -1.0F, 1.005F);

@@ -73,6 +73,14 @@ public abstract class ArmorRenderingMixin<S extends HumanoidRenderState, M exten
         if(!(livingEntity instanceof Avatar) || !slot.isArmor()) return;
 
         StyleData styleData = StyleData.getEntityData((Avatar) livingEntity);
+
+        //? if fabric {
+        if (ClientCompatManager.isFlashbackReplay()) {
+            var override = FlashbackCompat.getReplayStyleOverrides().get(livingEntity.getId());
+            if (override != null) styleData = override;
+        }
+        //? }
+
         if(!styleData.isEquipmentSlotVisible(slot)) ci.cancel();
         //~ }
     }
