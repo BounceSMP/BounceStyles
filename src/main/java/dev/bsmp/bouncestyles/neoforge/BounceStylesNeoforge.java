@@ -21,9 +21,9 @@ public class BounceStylesNeoforge {
     public static final Supplier<AttachmentType<StyleData>> STYLE_DATA_ATTACHMENT = ATTACHMENT_TYPES.register("style_data", () ->
         AttachmentType.builder(StyleData::new)
                 //? if >= 1.21.10 {
-                .serialize(StyleData.CODEC.fieldOf("style_data"))
-                //? } else
-                //.serialize(StyleData.CODEC.fieldOf("style_data").codec())
+                /^.serialize(StyleData.CODEC.fieldOf("style_data"))
+                ^///? } else
+                .serialize(StyleData.CODEC.fieldOf("style_data").codec())
                 .build()
     );
 

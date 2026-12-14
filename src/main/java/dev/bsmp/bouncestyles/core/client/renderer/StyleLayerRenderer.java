@@ -7,6 +7,7 @@ import dev.bsmp.bouncestyles.api.animation.StyleAnimState;
 import dev.bsmp.bouncestyles.api.data.EquippedStyle;
 import dev.bsmp.bouncestyles.api.style.Category;
 import dev.bsmp.bouncestyles.api.style.Style;
+import dev.bsmp.bouncestyles.compat.ClientCompatManager;
 import dev.bsmp.bouncestyles.core.data.config.Config;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
@@ -40,6 +41,9 @@ import java.util.Objects;
 
 import static dev.bsmp.bouncestyles.core.client.renderer.StyleDataTickets.*;
 
+//? if fabric
+import dev.bsmp.bouncestyles.compat.fabric.flashback.FlashbackCompat;
+
 @SuppressWarnings("UnstableApiUsage")
 public class StyleLayerRenderer extends RenderLayer<AvatarRenderState, PlayerModel> implements GeoRenderer<Style, StyleLayerRenderer.RenderData, GeoRenderState.Impl> {
     public static final StyleGeoModel geoModel = new StyleGeoModel();
@@ -58,8 +62,15 @@ public class StyleLayerRenderer extends RenderLayer<AvatarRenderState, PlayerMod
         if (avatarState.isInvisibleToPlayer && Config.hideWithInvisibility) return;
 
         var cameraState = Minecraft.getInstance().gameRenderer.getLevelRenderState().cameraRenderState;
-
         var styleData = ((GeoRenderState) avatarState).getGeckolibData(TICKET_STYLE_DATA);
+
+        //? if fabric {
+        if (ClientCompatManager.isFlashbackReplay()) {
+            var data = FlashbackCompat.getReplayStyleOverrides().get(avatarState.id);
+            if (data != null) styleData = data;
+        }
+        //? }
+
         if (styleData != null) {
             poseStack.pushPose();
 
@@ -242,6 +253,13 @@ public class StyleLayerRenderer extends RenderLayer<AvatarRenderState, PlayerMod
     @Override
     public @NonNull GeoModel<Style> getGeoModel() {
         return geoModel;
+    }
+
+    @Override
+    public Identifier getTextureLocation(GeoRenderState.Impl renderState) {
+        if (this.getGeoModel().getModelResource(renderState) == Style.MISSING_MODEL_ID)
+            return Style.MISSING_MODEL_TEXTURE_ID;
+        return GeoRenderer.super.getTextureLocation(renderState);
     }
 
     @Override

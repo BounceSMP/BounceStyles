@@ -7,6 +7,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.architectury.event.events.client.ClientLifecycleEvent;
 import dev.architectury.event.events.client.ClientPlayerEvent;
+import dev.bsmp.bouncestyles.compat.ClientCompatManager;
 import dev.bsmp.bouncestyles.core.BounceStyles;
 import dev.bsmp.bouncestyles.core.BounceStylesRegistries;
 import dev.bsmp.bouncestyles.core.client.renderer.StyleLayerRenderer;
@@ -31,6 +32,7 @@ public class BounceStylesClient {
 
     public static void init() {
         Keybinds.register();
+
         ClientLifecycleEvent.CLIENT_LEVEL_LOAD.register(world -> BounceStylesRegistries.setRegistryAccess(world.registryAccess()));
         ClientPlayerEvent.CLIENT_PLAYER_JOIN.register(player -> {
             if (player == Minecraft.getInstance().player)
@@ -38,6 +40,8 @@ public class BounceStylesClient {
         });
 
         StyleMolangQueries.registerQueries();
+
+        ClientCompatManager.init();
     }
 
     public static StyleLayerRenderer getStyleRenderer() {
@@ -50,7 +54,8 @@ public class BounceStylesClient {
     }
 
     public static boolean isLookingForLang(Identifier id) {
-        String langCode = Minecraft.getInstance().getLanguageManager().getSelected();
+        var languageManager = Minecraft.getInstance().getLanguageManager();
+        String langCode = languageManager != null ? languageManager.getSelected() : "en_US";
         return id.getPath().endsWith(String.format("lang/%s.json", langCode));
     }
 

@@ -5,6 +5,7 @@ import dev.bsmp.bouncestyles.core.client.renderer.StyleEntityState;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 //? } else {
 /*import dev.bsmp.bouncestyles.api.data.StyleData;
+import dev.bsmp.bouncestyles.compat.ClientCompatManager;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 *///? }
@@ -22,6 +23,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Set;
+
+//? if fabric
+import dev.bsmp.bouncestyles.compat.fabric.flashback.FlashbackCompat;
 
 @Mixin(PlayerModel.class)
 @MixinEnvironment(type = MixinEnvironment.Env.CLIENT)
@@ -50,6 +54,12 @@ public abstract class PlayerModelVisibilityMixin extends HumanoidModel<AvatarRen
     private void bounceStyles$checkStyleVisibility(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
         if (entity instanceof Player player) {
             StyleData styleData = StyleData.getEntityData(player);
+            //? if fabric {
+            if (ClientCompatManager.isFlashbackReplay()) {
+                var override = FlashbackCompat.getReplayStyleOverrides().get(player.getId());
+                if (override != null) styleData = override;
+            }
+            //? }
             bounceStyles$applyVisibility(styleData.getHiddenParts());
         }
     }

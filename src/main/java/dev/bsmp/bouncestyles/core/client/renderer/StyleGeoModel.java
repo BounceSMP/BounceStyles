@@ -8,54 +8,64 @@ import software.bernie.geckolib.cache.GeckoLibResources;
 import software.bernie.geckolib.model.GeoModel;
 //? if >= 1.21.5 {
 import software.bernie.geckolib.renderer.base.GeoRenderState;
+import dev.bsmp.bouncestyles.api.data.EquippedStyle;
 import software.bernie.geckolib.cache.animation.Animation;
+import static dev.bsmp.bouncestyles.core.client.renderer.StyleDataTickets.TICKET_EQUIPPED;
 //? } else {
 /*import software.bernie.geckolib.animation.Animation;
 *///? }
 
-import static dev.bsmp.bouncestyles.core.client.renderer.StyleDataTickets.TICKET_EQUIPPED;
-
 public class StyleGeoModel extends GeoModel<Style> {
-    //? if < 1.21.5
-    //@Override
-    public @NonNull Identifier getModelResource(Style style) {
-        return style != null ? style.getModelId() : Style.MISSING_MODEL_ID;
+
+    //? if >= 1.21.5 {
+    public @NonNull Identifier getModelResource(GeoRenderState renderState) {
+        var style = renderState.getOrDefaultGeckolibData(TICKET_EQUIPPED, new EquippedStyle());
+        return getModelId(style.getStyle().orElse(null));
     }
 
-    //? if < 1.21.5 {
+    public @NonNull Identifier getTextureResource(GeoRenderState renderState) {
+        var style = renderState.getOrDefaultGeckolibData(TICKET_EQUIPPED, new EquippedStyle());
+        return getTextureId(style.getStyle().orElse(null), style.getVariant());
+    }
+    //? } else {
     /*@Override
-    public @NonNull Identifier getTextureResource(Style style) {
-        return style != null ? style.getTextureId() : Style.MISSING_MODEL_TEXTURE_ID;
+    public Identifier getModelResource(Style style) {
+        return getModelId(style);
+    }
+
+    @Override
+    public Identifier getTextureResource(Style style) {
+        return getTextureId(style);
     }
     *///? }
 
-    @Override
     public @NonNull Identifier getAnimationResource(Style style) {
         if (style != null && style.getAnimationId().isPresent())
             return style.getAnimationId().get();
         return Identifier.withDefaultNamespace("");
     }
 
-    //? if >= 1.21.5 {
-    @Override
-    public @NonNull Identifier getModelResource(GeoRenderState renderState) {
-        var style = renderState.getGeckolibData(TICKET_EQUIPPED);
-        return getModelResource(style.getStyle().orElse(null));
+    private Identifier getModelId(Style style) {
+        if (style == null) return Style.MISSING_MODEL_ID;
+        var id = style.getModelId();
+
+        //~ if >= 1.21.11 'GeckoLibCache.getBakedModels()' -> 'GeckoLibResources.getBakedModels().cache()'
+        if (!GeckoLibResources.getBakedModels().cache().containsKey(id))
+            id = Style.MISSING_MODEL_ID;
+
+        return id;
     }
 
-    @Override
-    public @NonNull Identifier getTextureResource(GeoRenderState renderState) {
-        var equippedStyle = renderState.getGeckolibData(TICKET_EQUIPPED);
-        if (equippedStyle.getStyle().isEmpty()) return Style.MISSING_MODEL_TEXTURE_ID;
-
-        var style = equippedStyle.getStyle().get();
-        if (style.hasVariants() && equippedStyle.getVariant() > -1) {
-            return style.getTextureId(equippedStyle.getVariant());
-        }
-
-        return style.getTextureId();
+    private Identifier getTextureId(Style style) {
+        return this.getTextureId(style, -1);
     }
 
+    private Identifier getTextureId(Style style, int variant) {
+        if (style == null) return Style.MISSING_MODEL_TEXTURE_ID;
+        return style.getTextureId(variant);
+    }
+
+    //? if > 1.21.5 {
     @Override
     public @Nullable Animation getBakedAnimation(Style style, String animName) throws RuntimeException {
         if (style.getAnimationId().isEmpty()) return null;
@@ -70,4 +80,5 @@ public class StyleGeoModel extends GeoModel<Style> {
         return super.getAnimation(style, animName);
     }
     *///? }
+
 }

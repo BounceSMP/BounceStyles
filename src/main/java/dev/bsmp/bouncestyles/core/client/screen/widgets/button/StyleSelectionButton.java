@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.bsmp.bouncestyles.core.BounceStyles;
 import dev.bsmp.bouncestyles.core.client.BounceStylesClient;
+import dev.bsmp.bouncestyles.core.client.screen.WardrobeScreen;
 import dev.bsmp.bouncestyles.core.client.screen.widgets.WardrobeScrollWidget;
 import dev.bsmp.bouncestyles.core.client.screen.widgets.WardrobeStyleSelectionWidget;
 import dev.bsmp.bouncestyles.core.client.screen.widgets.WardrobeWidget;
@@ -89,7 +90,7 @@ public class StyleSelectionButton extends Button implements WardrobeWidget {
         *///? }
 
         public void renderBtn(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-            var currentStyle = StyleData.getEntityData(Minecraft.getInstance().player).getStyleForSlot(this.category);
+            var currentStyle = StyleData.getEntityData(WardrobeScreen.targetEntity).getStyleForSlot(this.category);
 
             boolean equipped = currentStyle.getStyleId().map(identifier -> identifier.equals(this.getStyle().getStyleId())).orElse(false);
             if (equipped && this.parentWidget instanceof WardrobeStyleSelectionWidget.SelectionPopup)

@@ -32,6 +32,7 @@ public interface StylePacket extends net.minecraft.network.protocol.common.custo
         }
 
         default ClientboundStylePacket sendToTrackingPlayers(Entity entity) {
+            if (entity instanceof ServerPlayer player) sendToPlayer(player);
             //? if <= 1.20.1 {
             /*StylesLegacyNetworking.sendToTrackingPlayers(this, entity);
             *///?} elif >= 1.21.1 {

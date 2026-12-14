@@ -55,8 +55,9 @@ public class BounceStyles {
         PlayerEvent.PLAYER_RESPAWN.register((player, conqueredEnd, reason) -> new SyncStyleDataClientbound(player.getId(), StyleData.getEntityData(player)).sendToPlayer(player));
     }
 
-    public static void startTrackingPlayer(ServerPlayer tracker, ServerPlayer tracked) {
-        new SyncStyleDataClientbound(tracker.getId(), StyleData.getEntityData(tracker)).sendToPlayer(tracked);
+    //~ if >= 1.21.5 'entity.player.Player' -> 'entity.Avatar'
+    public static void startTrackingEntity(ServerPlayer tracker, net.minecraft.world.entity.Avatar tracked) {
+        if (tracked instanceof ServerPlayer) new SyncStyleDataClientbound(tracker.getId(), StyleData.getEntityData(tracker)).sendToPlayer((ServerPlayer) tracked);
         new SyncStyleDataClientbound(tracked.getId(), StyleData.getEntityData(tracked)).sendToPlayer(tracker);
     }
 

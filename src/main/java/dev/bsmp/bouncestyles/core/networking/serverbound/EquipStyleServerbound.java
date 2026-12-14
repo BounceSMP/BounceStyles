@@ -1,6 +1,7 @@
 package dev.bsmp.bouncestyles.core.networking.serverbound;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.bsmp.bouncestyles.core.BounceStylesRegistries;
 import dev.bsmp.bouncestyles.api.style.Category;
 import dev.bsmp.bouncestyles.core.BounceStyles;
@@ -12,17 +13,17 @@ import net.minecraft.resources.Identifier;
 
 import java.util.Map;
 
-public record EquipStyleServerbound(Map<Category, EquippedStyle> styleMap) implements StylePacket.ServerboundStylePacket {
-    public EquipStyleServerbound(Category category) {
-        this(Map.of(category, new EquippedStyle()));
+public record EquipStyleServerbound(int entityId, Map<Category, EquippedStyle> styleMap) implements StylePacket.ServerboundStylePacket {
+    public EquipStyleServerbound(int entityId, Category category) {
+        this(entityId, Map.of(category, new EquippedStyle()));
     }
 
-    public EquipStyleServerbound(Category category, Identifier styleId) {
-        this(category, styleId, -1);
+    public EquipStyleServerbound(int entityId, Category category, Identifier styleId) {
+        this(entityId, category, styleId, -1);
     }
 
-    public EquipStyleServerbound(Category category, Identifier styleId, int textureId) {
-        this(Map.of(category, new EquippedStyle(BounceStylesRegistries.getStyle(styleId).orElse(null), textureId)));
+    public EquipStyleServerbound(int entityId, Category category, Identifier styleId, int textureId) {
+        this(entityId, Map.of(category, new EquippedStyle(BounceStylesRegistries.getStyle(styleId).orElse(null), textureId)));
     }
 
     //? if <= 1.20.1 {
@@ -38,10 +39,10 @@ public record EquipStyleServerbound(Map<Category, EquippedStyle> styleMap) imple
         return TYPE;
     }
 
-    private static final Codec<Map<Category, EquippedStyle>> CODEC = Codec.unboundedMap(Category.CODEC, EquippedStyle.CODEC);
-
     public static final net.minecraft.network.codec.StreamCodec<ByteBuf, EquipStyleServerbound> STREAM_CODEC = net.minecraft.network.codec.StreamCodec.composite(
-            net.minecraft.network.codec.ByteBufCodecs.fromCodec(CODEC),
+            net.minecraft.network.codec.ByteBufCodecs.fromCodec(Codec.INT),
+            EquipStyleServerbound::entityId,
+            net.minecraft.network.codec.ByteBufCodecs.fromCodec(Codec.unboundedMap(Category.CODEC, EquippedStyle.CODEC)),
             EquipStyleServerbound::styleMap,
             EquipStyleServerbound::new
     );

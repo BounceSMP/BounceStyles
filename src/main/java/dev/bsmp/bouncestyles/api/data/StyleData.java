@@ -1,15 +1,15 @@
-package dev.bsmp.bouncestyles.api.data;
 //~ avatar
+package dev.bsmp.bouncestyles.api.data;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.bsmp.bouncestyles.api.style.Category;
 import dev.bsmp.bouncestyles.api.style.Style;
 import dev.bsmp.bouncestyles.api.style.StylePreset;
-import dev.bsmp.bouncestyles.core.BounceStyles;
 import dev.bsmp.bouncestyles.core.BounceStylesRegistries;
 import dev.bsmp.bouncestyles.core.client.BounceStylesClient;
 import dev.bsmp.bouncestyles.core.data.attached.StyleDataAttachment;
+import dev.bsmp.bouncestyles.core.networking.clientbound.SyncStyleDataClientbound;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
@@ -19,6 +19,8 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 import java.util.stream.Collectors;
+
+//~ avatar
 
 public class StyleData {
     private final Set<String> hiddenParts = new HashSet<>();
@@ -78,6 +80,20 @@ public class StyleData {
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
+    public EquippedStyle getStyleForSlot(EquipmentSlot slot) {
+        Category category = switch (slot) {
+            case HEAD -> Category.Head;
+            case BODY -> Category.Body;
+            case CHEST -> Category.Body;
+            case LEGS -> Category.Legs;
+            case FEET -> Category.Feet;
+            default -> null;
+        };
+
+        if (category == null) return null;
+        return getStyleForSlot(category);
+    }
+
     public EquippedStyle getStyleForSlot(Category category) {
         return this.equippedStyles.get(category);
     }
@@ -127,6 +143,16 @@ public class StyleData {
                 + "]";
     }
 
+    public StyleData copy() {
+        StyleData copy = new StyleData();
+        copy.hiddenParts.addAll(this.hiddenParts);
+        this.equippedStyles.forEach((category, equippedStyle) -> {
+            var style = new EquippedStyle(equippedStyle.getStyle().orElse(null), equippedStyle.getVariant());
+            copy.equipStyle(category, style);
+        });
+        return copy;
+    }
+
     public static boolean hasStyleData(Avatar avatar) {
         return StyleDataAttachment.hasEntityData(avatar);
     }
@@ -139,12 +165,16 @@ public class StyleData {
         StyleDataAttachment.setEntityData(avatar, styleData);
         if (avatar.level().isClientSide())
             BounceStylesClient.onStyleUpdate();
+        else
+            new SyncStyleDataClientbound(avatar.getId(), styleData).sendToTrackingPlayers(avatar);
     }
 
+    //~ if >= 1.21.5 'Player' -> 'Avatar' {
     public static void copyFrom(Avatar oldAvatar, Avatar newAvatar) {
         StyleData styleData = StyleData.getEntityData(oldAvatar);
         StyleData.setEntityData(newAvatar, styleData);
     }
+    //~ }
 
     public void write(FriendlyByteBuf buf) {
         buf.writeJsonWithCodec(CODEC, this);
@@ -159,6 +189,24 @@ public class StyleData {
         if (styleId != null)
             return BounceStylesRegistries.getStyle(styleId);
         return Optional.empty();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        StyleData other = (StyleData) o;
+
+        boolean b = true;
+        for (Map.Entry<Category, EquippedStyle> entry : equippedStyles.entrySet()) {
+            b &= other.getStyleForSlot(entry.getKey()).equals(entry.getValue());
+        }
+
+        return b;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(equippedStyles);
     }
 
     public static final Codec<StyleData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
