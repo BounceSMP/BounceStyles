@@ -50,6 +50,7 @@ public class WardrobeScreen extends Screen {
     EditBox searchBox;
     Map<Category, WardrobeIconButton> categoryButtons = new HashMap<>();
     WardrobeIconButton presetButton;
+    WardrobeIconButton clearButton;
 
     int previewRight;
     int topBarHeight;
@@ -106,7 +107,7 @@ public class WardrobeScreen extends Screen {
             this.categoryButtons.get(this.styleWidget.getCategory()).setFocused(false);
         }));
 
-        addRenderableWidget(new WardrobeIconButton(width - 22, y, "btn_clear", Component.literal("Clear Equipped"), button -> {
+        clearButton = addRenderableWidget(new WardrobeIconButton(width - 22, y, "btn_clear", Component.literal("Clear Equipped"), button -> {
             this.clearEquipped();
         }));
 
@@ -125,6 +126,22 @@ public class WardrobeScreen extends Screen {
         super.render(context, mouseX, mouseY, partialTick);
         if (this.activeWidget != null)
             this.activeWidget.render(context, mouseX, mouseY, partialTick);
+
+        WardrobeIconButton hoveredButton = null;
+
+        if (presetButton.isHovered()) hoveredButton = presetButton;
+        if (clearButton.isHovered()) hoveredButton = clearButton;
+
+        for (var button : this.categoryButtons.values()) {
+            if (button.isHovered()) {
+                hoveredButton = button;
+                break;
+            }
+        }
+
+        if (hoveredButton != null)
+            //~ if >= 1.21.5 'renderComponentTooltip' -> 'setComponentTooltipForNextFrame'
+            context.setComponentTooltipForNextFrame(minecraft.font, List.of(hoveredButton.getMessage()), mouseX, mouseY + 24);
     }
 
     private void renderWardrobeBackground(GuiGraphics context) {

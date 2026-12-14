@@ -9,6 +9,7 @@
 
 ## Fixes
 - Fixed Styles not equipping properly when defined using a name different to the file name in the 'name' field of the json
+- Fixed Category, Presets, and Clear buttons in the Wardrobe UI not rendering properly in 1.21.1
 
 ## Known Issues
 - First frame of a Flashback replay does not show any equipped Styles. Any frames after the first work fine.
